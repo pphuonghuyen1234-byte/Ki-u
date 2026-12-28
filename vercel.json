@@ -1,0 +1,85 @@
+{
+  "headers": [
+    {
+      "source": "/(nen|tranh|agent)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/phim/giong/:f(hoi_[1-6]\\.mp4)",
+      "destination": "https://kieu-two-shores-2.vercel.app/phim/giong/:f",
+      "permanent": false
+    },
+    {
+      "source": "/phim/:f(tieng_\\w+\\.mp4)",
+      "destination": "https://kieu-two-shores-2.vercel.app/phim/:f",
+      "permanent": false
+    },
+    {
+      "source": "/phim/giong/:f(.*)",
+      "destination": "https://kieu-two-shores-3.vercel.app/phim/giong/:f",
+      "permanent": false
+    },
+    {
+      "source": "/phim/goc/thuc_sinh.mp4",
+      "destination": "https://kieu-two-shores-3.vercel.app/phim/goc/thuc_sinh.mp4",
+      "permanent": false
+    },
+    {
+      "source": "/phim/goc/thuong_minh.mp4",
+      "destination": "https://kieu-two-shores-3.vercel.app/phim/goc/thuong_minh.mp4",
+      "permanent": false
+    },
+    {
+      "source": "/phim/goc/tien_duong.mp4",
+      "destination": "https://kieu-two-shores-3.vercel.app/phim/goc/tien_duong.mp4",
+      "permanent": false
+    },
+    {
+      "source": "/phim/goc/trao_duyen.mp4",
+      "destination": "https://kieu-two-shores-3.vercel.app/phim/goc/trao_duyen.mp4",
+      "permanent": false
+    },
+    {
+      "source": "/phim/goc/tuong_tu.mp4",
+      "destination": "https://kieu-two-shores-3.vercel.app/phim/goc/tuong_tu.mp4",
+      "permanent": false
+    },
+    {
+      "source": "/phim/goc/vao_lau_xanh.mp4",
+      "destination": "https://kieu-two-shores-3.vercel.app/phim/goc/vao_lau_xanh.mp4",
+      "permanent": false
+    },
+    {
+      "source": "/phim/goc/:f(\\w+\\.mp4)",
+      "destination": "https://kieu-two-shores-4.vercel.app/phim/goc/:f",
+      "permanent": false
+    },
+    {
+      "source": "/phim/tap2_ngang.mp4",
+      "destination": "https://kieu-two-shores-5.vercel.app/phim/tap2_ngang.mp4",
+      "permanent": false
+    },
+    {
+      "source": "/phim/tap1_doc.mp4",
+      "destination": "https://kieu-two-shores-5.vercel.app/phim/tap1_doc.mp4",
+      "permanent": false
+    },
+    {
+      "source": "/phim/tap1_ngang.mp4",
+      "destination": "https://kieu-two-shores-6.vercel.app/phim/tap1_ngang.mp4",
+      "permanent": false
+    },
+    {
+      "source": "/phim/tap2_doc.mp4",
+      "destination": "https://kieu-two-shores-6.vercel.app/phim/tap2_doc.mp4",
+      "permanent": false
+    }
+  ]
+}
