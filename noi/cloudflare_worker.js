@@ -2,7 +2,8 @@
      /                   vỏ gốc, bỏ phần dữ liệu mẫu, gắn noi.css và noi.js của kho GitHub vào
      /?goc               xem vỏ gốc, chưa nối
      /may/...            lấy thẳng từ kho GitHub, nên sửa ở GitHub là trang đổi theo
-     /api/truong_doan    agent Trưởng đoàn: mô hình ngôn ngữ của Cloudflare đọc câu lệnh, tự tra truyện, rồi giao việc */
+     /api/truong_doan    agent Trưởng đoàn: mô hình ngôn ngữ của Cloudflare đọc câu lệnh, tự tra truyện, rồi giao việc
+     /mcp                máy chủ MCP: mười hai công cụ, mỗi agent gọi riêng được. Lời khai và dữ liệu ở noi/mcp/ trong kho */
 const NGUON = ['https://pphuonghuyen1234-byte.github.io/Kieu2shores', 'https://raw.githubusercontent.com/pphuonghuyen1234-byte/Kieu2shores/main'];
 const LOAI = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json; charset=utf-8', svg: 'image/svg+xml', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp4: 'video/mp4', m4a: 'audio/mp4', mp3: 'audio/mpeg' };
 const NANG = new Set(['jpg', 'png', 'webp', 'mp4', 'm4a', 'mp3']);
@@ -118,10 +119,134 @@ async function truongDoan(req, env, u) {
   catch (e) { console.error('truong_doan', e.name, String(e.message).slice(0, 160)); return tra({ loi: /neuron|quota|limit|4006/i.test(e.message) ? 'hết lượt miễn phí hôm nay' : e.name === 'TimeoutError' ? 'mô hình trả lời chậm' : 'mô hình đang bận' }, 502); }
 }
 
+/* ================= Máy chủ MCP: bản 2026-07-28 không giữ phiên, và các bản cũ mở đầu bằng initialize ================= */
+const M_MOI = '2026-07-28', M_CU = ['2025-11-25', '2025-06-18', '2025-03-26'], M_TOI = { name: 'kieu-two-shores', title: 'Kiều: Two Shores 翹．兩岸', version: '1.0.0' }, M_KHOA = 'io.modelcontextprotocol/';
+const M_CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, GET, OPTIONS', 'access-control-allow-headers': 'content-type, accept, authorization, mcp-protocol-version, mcp-method, mcp-name, mcp-session-id, last-event-id', 'access-control-max-age': '86400' };
+const M_KHO = new Map();
+async function tep(duong) {
+  const c = M_KHO.get(duong); if (c && Date.now() - c.t < 300000) return c.v;
+  try { const r = await lay('/noi/mcp/' + duong); if (!r.ok) throw new Error(r.status); const v = await r.json(); if (M_KHO.size > 40) M_KHO.clear(); M_KHO.set(duong, { v, t: Date.now() }); return v; }
+  catch (e) { if (c) return c.v; throw Object.assign(new Error('The story archive is not reachable right now. Try again in a minute.'), { nguoi: 1 }); }
+}
+const sai = t => { throw Object.assign(new Error(t), { nguoi: 1 }); };
+const noi3 = (o, l) => o == null ? null : typeof o === 'string' ? o : o[l] || o.en || o.vi;
+const CO_CANH = { TOAN: 'wide', MCU: 'medium close up', CU: 'close up', ECU: 'eyes' };
+const tuKhoa = q => { const L = []; for (const w of bo(q).split(/[^a-z0-9\u4e00-\u9fff]+/)) { if (/[\u4e00-\u9fff]/.test(w)) { if (w.length === 1) L.push(w); for (let i = 0; i + 1 < w.length; i++) L.push(w.slice(i, i + 2)); } else if (w.length > 1) L.push(w); } return [...new Set(L)].slice(0, 14); };
+function timNguoi(C, ten) {
+  const t = bo(ten).replace(/[_\s]+/g, ' ').trim(); if (!t) sai('Give a character name.');
+  const A = Object.entries(C.nhan_vat), khop = ([id, n]) => [id.replace(/_/g, ' '), bo(n.ten.vi), n.ten.zh].includes(t);
+  const r = A.find(khop) || A.find(([id, n]) => t.length > 1 && (bo(n.ten.vi).includes(t) || n.ten.zh.includes(t)));
+  return r ? r[0] : sai('Unknown character "' + ten + '". Known: ' + A.map(([, n]) => n.ten.vi + ' ' + n.ten.zh).join(', '));
+}
+const muc = (C, id) => (C.nhan[id] || { tuoi: 0 }).tuoi;
+async function doan1(C, id) { id = String(id || '').replace('*', '').trim(); if (!C.doan.some(d => d.id === id)) sai('Unknown passage_id "' + id.slice(0, 60) + '". Call find_passages first.'); return tep('doan/' + id + '.json'); }
+const quet = (C, t, l) => C.luat.flatMap(r => { const m = String(t).normalize('NFC').match(new RegExp(r.mau, 'i')); return m ? [{ found: m[0], reason: noi3(r.ly_do, l), use_instead: noi3(r.thay, l) }] : []; });
+const VIEC = {
+  async find_passages(C, a, l) {
+    const K = await khoTruyen(), W = a.query ? tuKhoa(a.query) : [], ai = a.character ? timNguoi(C, a.character) : null; if (!W.length && !ai && !a.chapter) sai('Give at least one of query, chapter or character.');
+    const cum = bo(a.query).replace(/\s+/g, ' ').trim(), can = Math.max(1, Math.ceil(W.length * .6));
+    let L = C.doan.filter(d => (!a.chapter || d.hoi === a.chapter) && (!ai || d.nguoi.includes(ai)) && (a.max_age == null || muc(C, d.id) <= a.max_age)).map(d => { const kho = (K.theo.get(d.id) || {}).kho || '', ten = bo(d.ten.vi + ' ' + d.ten.en + ' ' + d.ten.zh), trung = W.filter(w => ten.includes(w) || kho.includes(w)).length, ca = W.length > 1 && cum ? (ten.includes(cum) ? 12 : kho.includes(cum) ? 6 : 0) : 0; return [ca + trung + W.filter(w => ten.includes(w)).length * 2, d, ca, trung]; });
+    if (W.length) { L = L.filter(z => z[3] >= can); if (L.some(z => z[2])) L = L.filter(z => z[2]); } L.sort((x, y) => y[0] - x[0] || x[1].hoi - y[1].hoi);
+    return { total: L.length, passages: L.slice(0, a.limit || 6).map(([, d]) => ({ id: d.id, chapter: d.hoi, title: noi3(d.ten, l), characters: d.nguoi.map(n => noi3(C.nhan_vat[n].ten, l)), couplets: d.cap, seconds: d.dai, age: muc(C, d.id) || 'all' })) };
+  },
+  async plan_series(C, a, l) {
+    const n = a.episodes, tran = a.max_age == null ? 13 : a.max_age, K = await khoTruyen();
+    return { episodes: Array.from({ length: n }, (_, i) => { const tu = Math.floor(i * 20 / n) + 1, den = Math.floor((i + 1) * 20 / n), L = C.doan.filter(d => d.hoi >= tu && d.hoi <= den), hop = L.filter(d => muc(C, d.id) <= tran), d = hop.find(z => (K.theo.get(z.id) || {}).moi) || hop[0] || null; return { episode: i + 1, chapters: [tu, den], passages: L.length, passages_within_age: hop.length, opening: d && { id: d.id, title: noi3(d.ten, l), seconds: d.dai } }; }) };
+  },
+  async lore_lookup(C, a, l) {
+    if ([a.character, a.verse, a.chapter].filter(v => v != null).length !== 1) sai('Give exactly one of character, verse or chapter.');
+    if (a.verse) { const T = await tep('tho.json'), den = Math.min(3254, Math.max(a.verse, Math.min(a.verse_to || a.verse + 1, a.verse + 40))); return { source: 'Truyện Kiều, Nguyễn Du', verses: T.slice(a.verse - 1, den).map((t, i) => ({ number: a.verse + i, text: t })) }; }
+    if (a.chapter) { const L = C.doan.filter(d => d.hoi === a.chapter); return { chapter: a.chapter, passages: L.map(d => ({ id: d.id, title: noi3(d.ten, l) })), characters: [...new Set(L.flatMap(d => d.nguoi))].map(n => noi3(C.nhan_vat[n].ten, l)) }; }
+    const id = timNguoi(C, a.character), n = C.nhan_vat[id]; return { id, names: n.ten, role: noi3(n.vai, l), look: noi3(n.ngoai_hinh, l), voice: n.giong && noi3(n.giong, l), chapters: n.hoi, passages: C.doan.filter(d => d.nguoi.includes(id)).slice(0, 12).map(d => d.id) };
+  },
+  async check_continuity(C, a, l) {
+    const L = a.characters.map(t => { const id = timNguoi(C, t), n = C.nhan_vat[id], co = n.hoi.includes(a.chapter); return { character: noi3(n.ten, l), present: co, chapters: n.hoi }; }), Q = a.scene_text ? quet(C, a.scene_text, l) : [];
+    return { ok: L.every(z => z.present) && !Q.length, characters: L, rule_breaks: Q, note: 'Presence is checked against the 94 passages of this adaptation.' };
+  },
+  async write_script(C, a, l) {
+    const d = await doan1(C, a.passage_id), K = await khoTruyen(), G = (K.theo.get(d.id) || { cau: [] }).cau, het = a.seconds || 30; let tot = [0, 1, -1];
+    for (let i = 0; i < G.length; i++) for (let j = i + 1; j <= G.length; j++) { const t = tong(G.slice(i, j)); if (t > het + 1 && j > i + 1) break; const nang = G.slice(i, j).reduce((s, c) => s + (/^(thuong|am)$/.test(c[3]) ? 1 : 1.5), 0); if (nang > tot[2]) tot = [i, j, nang]; }
+    const L = d.cau.slice(tot[0], tot[1]);
+    return { id: d.id, chapter: d.hoi, title: noi3(d.ten, l), seconds: Math.round(tong(G.slice(tot[0], tot[1]))), couplets_used: L.length, couplets_total: d.cau.length, lines: L.map(c => ({ verse: c.so, speaker: c.ai === 'nguoi_ke' ? 'Narrator' : noi3(C.nhan_vat[c.ai].ten, l), mood: c.sac, vi: c.vi.join(' '), zh: c.zh, en: c.en })) };
+  },
+  async storyboard_plan(C, a, l, goc) {
+    const d = await doan1(C, a.passage_id), theo = new Map(d.cau.map(c => [c.so, c]));
+    return { id: d.id, chapter: d.hoi, title: noi3(d.ten, l), seconds: d.dai, shots: d.canh.map(q => { const c = theo.get(q.cau); return { shot: d.hoi + '.' + q.so, in: q.t0, out: q.t1, framing: CO_CANH[q.co] || q.co, ends_on: CO_CANH[q.den] || q.den, focus: q.ai ? noi3(C.nhan_vat[q.ai].ten, l) : null, direction: noi3(q.vi, l), verse: q.cau, line: c && (l === 'vi' ? c.vi.join(' ') : c[l]), frame: goc + '/may/phim/khung/' + d.id + '_' + q.so + '.jpg' }; }) };
+  },
+  async character_look(C, a, l, goc) {
+    const id = timNguoi(C, a.character), n = C.nhan_vat[id];
+    return { id, names: n.ten, look: noi3(n.ngoai_hinh, l), colours: [...new Set(n.mau.flatMap(m => m.ma))], reference_image: goc + '/may/tranh/' + id + '.webp', image_prompt: n.loi_ve || null, never_draw: ['hanfu', 'kimono', 'hanbok', 'fantasy costume', 'flying ribbons', 'text in the picture'] };
+  },
+  async translate_passage(C, a, l) {
+    const d = await doan1(C, a.passage_id), M = a.to && a.to.length ? a.to : ['zh', 'en'], S1 = d.cau.map(c => c.so), dau = Math.min(...S1), cuoi = Math.max(...S1) + 1, chu = d.cau.map(c => c.vi.join(' ') + ' ' + c.zh).join(' ');
+    return { id: d.id, title: noi3(d.ten, l), lines: d.cau.map(c => ({ verse: c.so, vi: c.vi.join(' '), ...Object.fromEntries(M.map(m => [m, c[m] || null])), ...(M.includes('zh') ? { zh_source: c.nguon ? '金雲翹傳, chapter ' + c.nguon : 'new translation' } : {}) })), allusions: C.dien_co.filter(z => z[0] >= dau && z[0] <= cuoi).map(z => ({ verse: z[0], vi: z[1], zh: z[2], note: l === 'vi' ? z[3] : l === 'zh' ? z[5] : z[4] })), terms: C.thuat_ngu.filter(z => chu.includes(z[0])).map(z => ({ vi: z[0], zh: z[1], en: z[2], pt: z[3] })), review: 'New translations are machine made and checked by the team. A human editor is needed before release.' };
+  },
+  async verify_culture(C, a, l) { const Q = quet(C, a.text, l); return { ok: !Q.length, findings: Q, rules_checked: C.luat.length }; },
+  async review_market(C, a, l) {
+    const d = await doan1(C, a.passage_id), n = C.nhan[d.id], so = String(n ? n.tuoi : 0), M = a.markets && a.markets.length ? a.markets : ['hk', 'cn', 'vn', 'intl'], S1 = d.cau.map(c => c.so);
+    return { id: d.id, title: noi3(d.ten, l), sensitive: !!n, issue: n ? noi3(n.van_de, l) : null, treatment: n ? { edition_16: noi3(n.ban16, l), edition_12: noi3(n.ban12, l) } : null, markets: M.map(m => { const t = C.thi_truong[m === 'intl' ? 'qt' : m]; return { market: l === 'vi' ? t.ten[0] : l === 'zh' ? t.ten[2] : t.ten[1], label: noi3(t.nhan[so], l), basis: noi3(t.can, l), source: t.nguon && t.nguon[1] }; }), locked_verses_nearby: C.khoa.filter(k => S1.some(s => s >= k[0] - 1 && s <= k[1] + 1)).map(k => ({ from: k[0], to: k[1], reason: noi3(k[2], l) })), ai_label: 'Picture and voice are made by AI and must be labelled so.', note: 'For reference only. A legal expert in each market must confirm.' };
+  },
+  async trace_rights(C, a, l) {
+    const d = await doan1(C, a.passage_id), K = await khoTruyen(), el = !!(K.theo.get(d.id) || {}).moi, N = { cc: 'public domain', moi: 'new work', mo: 'open source licence', han: 'conditional' }, L = C.ban_quyen.filter(b => !(/ElevenLabs/.test(b.nguon.vi) && !el) && !(/Piper/.test(b.nguon.vi) && el));
+    const r = { id: d.id, title: noi3(d.ten, l), lines: d.cau.map(c => ({ verse: c.so, vi: 'Nguyễn Du, public domain', zh: c.nguon ? '金雲翹傳, chapter ' + c.nguon + ', public domain' : 'new translation', en: 'new translation' })), assets: L.map(b => ({ asset: noi3(b.tai_san, l), source: noi3(b.nguon, l), tag: N[b.nhan], note: noi3(b.nho, l) })) };
+    if (a.commercial) { const G = L.filter(b => b.nho && (b.nhan === 'han' || b.nhan === 'moi' || /Piper/.test(b.nguon.vi))); r.before_selling = G.map(b => noi3(b.tai_san, l) + ': ' + noi3(b.nho, l)); r.ready_to_sell = !G.some(b => b.nhan !== 'mo'); }
+    r.note = 'Evidence for a lawyer, not legal advice.'; return r;
+  },
+  async export_file(C, a) { const d = await doan1(C, a.passage_id), t = d.tep[a.format]; if (!t) sai('This passage has no ' + a.format + '. Available: ' + Object.keys(d.tep).join(', ')); return { filename: 'Chapter_' + String(d.hoi).padStart(2, '0') + '_' + d.id + '.' + ({ fountain: 'fountain', fdx: 'fdx' }[a.format] || a.format.replace(/^srt_(..)$/, '$1.srt').replace(/_csv$/, '.csv')), text: t }; }
+};
+/* kiểm tham số theo lời khai, để công cụ nào cũng báo lỗi rõ ràng */
+function kiem(S0, a) {
+  if (a == null) a = {}; if (typeof a !== 'object' || Array.isArray(a)) sai('arguments must be an object.');
+  for (const k of S0.required || []) if (a[k] == null) sai('Missing argument: ' + k);
+  for (const [k, v] of Object.entries(a)) {
+    const s = S0.properties[k]; if (!s) sai('Unknown argument: ' + k + '. Allowed: ' + Object.keys(S0.properties).join(', ')); if (v == null) { delete a[k]; continue; }
+    const dung1 = (z, w) => z.type === 'integer' ? Number.isInteger(w) && !(w < z.minimum) && !(w > z.maximum) : z.type === 'array' ? Array.isArray(w) && w.length <= (z.maxItems || 20) && w.length >= (z.minItems || 0) && w.every(q => dung1(z.items, q)) : typeof w === z.type && (z.type !== 'string' || w.length <= 4000);
+    if (!dung1(s, v) || (s.enum && !s.enum.includes(v)) || (s.items && s.items.enum && v.some(q => !s.items.enum.includes(q)))) sai('Bad value for ' + k + '. Expected ' + JSON.stringify({ type: s.type, enum: s.enum || (s.items && s.items.enum), minimum: s.minimum, maximum: s.maximum }));
+  }
+  return a;
+}
+const M_SO = new Map(), mDon = ip => { const n = Date.now(), L = (M_SO.get(ip) || []).filter(t => n - t < 60000); if (L.length >= 90) return true; L.push(n); if (M_SO.size > 2000) M_SO.clear(); M_SO.set(ip, L); return false; };
+async function mcp(req, u) {
+  const ra = (o, st) => new Response(o == null ? null : JSON.stringify(o), { status: st || 200, headers: { ...M_CORS, 'cache-control': 'no-store', ...(o == null ? {} : { 'content-type': 'application/json' }) } });
+  if (req.method === 'OPTIONS') return ra(null, 204);
+  if (req.method === 'GET' && /text\/html/.test(req.headers.get('accept') || '')) return Response.redirect(u.origin + '/#business', 302);
+  if (req.method !== 'POST') return new Response(null, { status: 405, headers: { ...M_CORS, allow: 'POST, OPTIONS' } });
+  const loi = (id, code, message, st, data) => ra({ jsonrpc: '2.0', id: id === undefined ? null : id, error: { code, message, ...(data ? { data } : {}) } }, st);
+  const o = req.headers.get('origin'); if (o) { let ok = false; try { ok = /^https?:$/.test(new URL(o).protocol); } catch { ok = false; } if (!ok) return loi(null, -32600, 'Origin not allowed', 403); }
+  if (mDon(req.headers.get('cf-connecting-ip') || '?')) return loi(null, -32000, 'Too many requests, wait a minute', 429);
+  const chu = await req.text(); if (chu.length > 65536) return loi(null, -32600, 'Request too large', 413);
+  let m; try { m = JSON.parse(chu); } catch { return loi(null, -32700, 'Parse error', 400); }
+  if (!m || typeof m !== 'object' || Array.isArray(m) || m.jsonrpc !== '2.0' || typeof m.method !== 'string') return loi(m && m.id, -32600, 'Invalid request: send one JSON-RPC 2.0 message', 400);
+  if (m.id === undefined) return ra(null, 202);
+  const p = m.params || {}, me = p._meta || {}, dau = k => req.headers.get(k), ban = me[M_KHOA + 'protocolVersion'], dauBan = dau('mcp-protocol-version'), moi = ban != null || dauBan === M_MOI;
+  if (moi) {
+    /* bản mới: mỗi lệnh tự mang phiên bản, đầu thư phải khớp thân thư */
+    if (ban == null) return loi(m.id, -32602, 'Missing _meta field ' + M_KHOA + 'protocolVersion', 400);
+    if (ban !== M_MOI) return loi(m.id, -32022, 'Unsupported protocol version', 400, { supported: [M_MOI, ...M_CU], requested: String(ban) });
+    if (me[M_KHOA + 'clientCapabilities'] == null) return loi(m.id, -32602, 'Missing _meta field ' + M_KHOA + 'clientCapabilities', 400);
+    let ten = dau('mcp-name'); const g = ten && ten.match(/^=\?base64\?(.*)\?=$/); if (g) try { ten = new TextDecoder().decode(Uint8Array.from(atob(g[1]), c => c.charCodeAt(0))); } catch { ten = null; }
+    for (const [k, co, can] of [['MCP-Protocol-Version', dauBan, ban], ['Mcp-Method', dau('mcp-method'), m.method], ...(m.method === 'tools/call' ? [['Mcp-Name', ten, p.name]] : [])]) if (co !== can) return loi(m.id, -32020, 'Header mismatch: ' + k + " header value '" + co + "' does not match body value '" + can + "'", 400);
+  }
+  const dat = (r, nho) => ra({ jsonrpc: '2.0', id: m.id, result: moi ? { resultType: 'complete', ...r, ...(nho ? { ttlMs: 300000, cacheScope: 'public' } : {}), _meta: { [M_KHOA + 'serverInfo']: M_TOI } } : r });
+  try {
+    if (m.method === 'initialize' && !moi) { const F = await tep('cong_cu.json'); return dat({ protocolVersion: M_CU.includes(p.protocolVersion) ? p.protocolVersion : M_CU[0], capabilities: { tools: {} }, serverInfo: M_TOI, instructions: F.loi_dan }); }
+    if (m.method === 'ping' && !moi) return dat({});
+    if (m.method === 'server/discover' && moi) { const F = await tep('cong_cu.json'); return dat({ supportedVersions: [M_MOI, ...M_CU], capabilities: { tools: {} }, instructions: F.loi_dan }, 1); }
+    if (m.method === 'tools/list') return dat({ tools: (await tep('cong_cu.json')).cong_cu }, 1);
+    if (m.method === 'tools/call') {
+      const F = await tep('cong_cu.json'), c = F.cong_cu.find(z => z.name === p.name); if (!c || !VIEC[c.name]) return loi(m.id, -32602, 'Unknown tool: ' + String(p.name).slice(0, 60), 200);
+      try { const a = kiem(c.inputSchema, p.arguments), k = await VIEC[c.name](await tep('chung.json'), a, a.lang || 'en', u.origin); return dat({ content: [{ type: 'text', text: JSON.stringify(k) }], structuredContent: k, isError: false }); }
+      catch (e) { if (!e.nguoi) throw e; return dat({ content: [{ type: 'text', text: e.message }], isError: true }); }
+    }
+    return loi(m.id, -32601, 'Method not found: ' + m.method.slice(0, 60), moi ? 404 : 200);
+  } catch (e) { console.error('mcp', m.method, String(e.message).slice(0, 160)); return loi(m.id, -32603, 'Internal error', 500); }
+}
+
 export default {
   async fetch(req, env) {
     const u = new URL(req.url), p = u.pathname;
     if (p === '/api/truong_doan') return truongDoan(req, env, u);
+    if (p === '/mcp' || p === '/mcp/') return mcp(req, u);
     if (p.startsWith('/may/')) return req.method === 'GET' || req.method === 'HEAD' ? lay(p.slice(4), req) : new Response(null, { status: 405 });
     const h = new Headers(req.headers); h.delete('if-none-match'); h.delete('if-modified-since');
     const r = await env.ASSETS.fetch(new Request(req, { headers: h }));
