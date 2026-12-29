@@ -1,0 +1,41 @@
+/* cot_truyen.js: cốt truyện gốc cho agent Biên kịch. Mỗi hồi ghi việc đã xảy ra trong Truyện Kiều,
+   điều bắt buộc giữ, điều không được đổi và câu thơ gốc. Lời thoại phim ngắn viết mới nhưng phải đứng trên các mốc này. */
+(function (g) {
+  g.KIEU_COT = {
+thanh_minh: { ten: 'Tiết Thanh minh', nv: ['thuy_kieu', 'thuy_van', 'vuong_quan'], noi: ['dong_co', 'go_ma', 'suoi'], tim: 'thanh minh|đạp thanh|tảo mộ|đạm tiên|du xuân',
+      truoc: 'Nhà họ Vương có hai chị em Thúy Kiều, Thúy Vân và em trai út Vương Quan. Tháng ba, ba chị em đi tảo mộ rồi trẩy hội.',
+      viec: ['Sáng tháng ba, én liệng, cỏ xanh tới chân trời, cành lê trắng vài bông.', 'Ba chị em sắm sửa đi tảo mộ và hội đạp thanh, đường đông nghịt người.', 'Trên gò mả, họ rắc thoi vàng, đốt tiền giấy.', 'Chiều xế, chị em dan tay ra về, men theo ngọn suối nhỏ có dịp cầu bắc ngang.', 'Bên đường có nấm đất thấp, cỏ nửa vàng nửa xanh, không ai hương khói.', 'Kiều hỏi, Vương Quan kể đó là mộ Đạm Tiên, ca nhi nổi danh một thời, chết đi không ai đoái hoài.', 'Kiều thương cảm, thắp mấy nén hương cho người chưa từng gặp.'],
+      giu: ['Kiều là chị cả, đa cảm', 'Vân tươi tắn, hồn nhiên', 'Vương Quan là em út, lễ phép, biết chuyện'], tho: 'Sao trong tiết Thanh minh, mà đây hương khói vắng tanh thế mà?', ket: 'Nén hương trên mộ người lạ báo trước nỗi thương phận mình.' },
+        thoa: { ten: 'Chiếc thoa bên tường', nv: ['kim_trong', 'thuy_kieu', 'thuy_van'], noi: ['tuong', 'vuon'], tim: 'thoa|hàng rào|bên tường|trả thoa|tỏ tình',
+      truoc: 'Kim Trọng gặp Kiều hôm Thanh minh rồi nhớ mãi, bèn thuê nhà sát tường nhà nàng, lấy cớ du học.',
+      viec: ['Kim Trọng thấy bóng người dưới gốc đào nhà Kiều, chạy lại thì nàng đã vào nhà, chỉ còn cành thoa vàng mắc trên cành đào.', 'Sáng sau Kiều ra quanh tường tìm thoa, vẻ ngẩn ngơ.', 'Kim Trọng lên tiếng qua tường, xin trả thoa.', 'Kiều cảm ơn, khen chàng trọng nghĩa khinh tài.', 'Kim Trọng ngỏ lòng đã thầm trông trộm nhớ bấy lâu.', 'Kiều e ngại, nói chuyện này còn ở lòng mẹ cha.', 'Chàng trao xuyến vàng và khăn làm tin, nàng đưa lại quạt và chính cành thoa ấy.', 'Mái sau có tiếng người, hai người vội chia tay.'],
+      giu: ['Kiều giữ ý, rụt rè nhưng thông minh', 'Kim Trọng lễ độ, chân thành, không suồng sã', 'Hai người cách nhau bức tường, không ôm, không hôn', 'Cành thoa trả lại rồi thành vật làm tin'],
+      tho: 'Thoa này bắt được hư không, biết đâu Hợp Phố mà mong châu về?', ket: 'Đã trao vật làm tin nhưng cha mẹ chưa hay biết.' },
+    the_nguyen: { ten: 'Đêm thề nguyền', nv: ['kim_trong', 'thuy_kieu'], noi: ['thu_phong', 'tuong'], tim: 'thề|trăng|đêm',
+      truoc: 'Cả nhà Kiều sang mừng thọ bên ngoại, chỉ còn nàng ở nhà.',
+      viec: ['Kiều chủ động sang thăm Kim Trọng ban ngày, rồi tối lại băng lối vườn khuya sang lần nữa.', 'Kim Trọng đang thiu thiu bên đèn sách, thấy nàng tưởng là chiêm bao.', 'Nàng nói vì hoa nên phải đánh đường tìm hoa, chỉ sợ rồi đây chỉ là giấc mộng.', 'Hai người viết tờ thề, cắt tóc làm chứng dưới trăng.', 'Kim Trọng xin nghe đàn, Kiều gảy khúc nhạc buồn khiến chàng nao lòng.', 'Chàng có ý lả lơi, nàng nghiêm lời giữ lễ, chàng càng nể trọng.', 'Trời rạng, có người nhà Kim Trọng mang tin gấp tới gõ cửa.'],
+      giu: ['Kiều chủ động nhưng giữ đạo', 'Tiếng đàn báo trước nỗi buồn', 'Không có cảnh thân mật'],
+      tho: 'Chưa vui sum họp đã sầu chia phôi', ket: 'Tin chú mất, Kim Trọng phải về Liêu Dương hộ tang.' },
+    trao_duyen: { ten: 'Trao duyên', nv: ['thuy_kieu', 'thuy_van'], noi: ['phong'], tim: 'trao duyên|cậy em|lạy em',
+      truoc: 'Nhà Kiều bị vu oan, cha và em bị bắt. Kiều nhận lời bán mình lấy tiền chuộc cha. Đêm cuối ở nhà, nàng thức trắng.',
+      viec: ['Thúy Vân tỉnh giấc, thấy chị khóc bên đèn, hỏi han.', 'Kiều mời em ngồi lên cho chị lạy rồi mới thưa chuyện.', 'Kiều kể đã thề nguyền với Kim Trọng, nay không giữ được, xin em thay mình nối duyên.', 'Kiều trao chiếc vành, tờ thề, phím đàn, mảnh hương, dặn duyên này thì giữ, vật này của chung.', 'Kiều nghĩ tới mình như người đã khuất, gọi tên chàng Kim rồi ngất đi.'],
+      giu: ['Kiều lạy em vì đây là ơn lớn', 'Vân thương chị, không trách', 'Không chê bai Kim Trọng'],
+      tho: 'Cậy em, em có chịu lời, ngồi lên cho chị lạy rồi sẽ thưa', ket: 'Sáng mai xe của Mã Giám Sinh tới đón.' },
+    ban_minh: { ten: 'Bán mình chuộc cha', nv: ['thuy_kieu', 'ma_giam_sinh', 'vuong_quan'], noi: ['nha_kieu'], tim: 'mã giám sinh|chuộc cha|bán mình|gia biến',
+      truoc: 'Sai nha ập vào nhà vì lời vu oan, trói cha và em trai, đòi ba trăm lạng mới êm.',
+      viec: ['Kiều cân nhắc bên tình bên hiếu, chọn chữ hiếu.', 'Mã Giám Sinh tới hỏi vợ, ăn mặc chải chuốt, hỏi quê thì trả lời cộc lốc, ngồi tót vào ghế trên.', 'Hắn xem nàng như món hàng, cò kè bớt một thêm hai.', 'Giá ngã ngũ hơn bốn trăm lạng.', 'Cha được thả, cả nhà đau xót.'],
+      giu: ['Mã Giám Sinh giả danh học trò, giả dối và keo kiệt', 'Kiều buồn nhưng không khóc lóc van xin'],
+      tho: 'Làm con trước phải đền ơn sinh thành', ket: 'Kiều chưa biết hắn là kẻ buôn người.' },
+    bao_an: { ten: 'Kiều gặp lại Hoạn Thư', nv: ['thuy_kieu', 'hoan_thu', 'tu_hai'], noi: ['trung_quan'], tim: 'hoạn thư|báo ân|báo oán|xử án',
+      truoc: 'Từ Hải thành nghiệp lớn, giúp Kiều mở tòa xử người từng cứu và người từng hại nàng. Trước kia Hoạn Thư ghen, bắt Kiều hầu rượu đánh đàn làm nhục.',
+      viec: ['Thoắt thấy Hoạn Thư, Kiều chào thưa mỉa mai: tiểu thư cũng có bây giờ tới đây.', 'Hoạn Thư sợ nhưng nhanh trí, dập đầu kêu ca.', 'Hoạn Thư nói đàn bà ghen là thường, kể mình từng cho Kiều ở gác viết kinh và không đuổi theo khi nàng trốn.', 'Kiều khen khôn ngoan, nói năng phải lời.', 'Kiều tha cho Hoạn Thư.'],
+      giu: ['Hoạn Thư đấu lý bằng lời, không khóc lóc', 'Kiều uy nghiêm nhưng rộng lượng', 'Từ Hải ít lời, đứng về phía nàng', 'Không cảnh tra tấn'],
+      tho: 'Ghen tuông thì cũng người ta thường tình', ket: 'Kiều tha kẻ thù, nhưng sóng gió với Từ Hải sắp tới.' },
+    tai_ngo: { ten: 'Mười lăm năm sau', nv: ['kim_trong', 'thuy_kieu', 'thuy_van'], noi: ['chua', 'nha_kieu'], tim: 'tái ngộ|đoàn viên|đoàn tụ|mười lăm năm',
+      truoc: 'Kiều được sư Giác Duyên cứu ở sông Tiền Đường. Kim Trọng đã lấy Thúy Vân theo lời nàng, làm quan, vẫn đi tìm nàng.',
+      viec: ['Giác Duyên dẫn cả nhà tới am, Kiều gặp lại cha mẹ và các em.', 'Trong tiệc đoàn viên, Vân đứng lên xin chị nối lại duyên xưa.', 'Kiều từ chối vì thấy mình đã trải nhiều sóng gió.', 'Kim Trọng nói chữ trinh có ba bảy đường, nàng lấy hiếu làm trinh.', 'Hai người thành vợ chồng trên danh nghĩa, đổi tình cầm sắt ra bạn cầm kỳ.', 'Kiều gảy đàn, tiếng đàn nay vui ấm.'],
+      giu: ['Vân là người mở lời', 'Kim Trọng trân trọng, không ép', 'Kết ấm áp, là tri kỷ'],
+      tho: 'Trời còn để có hôm nay, tan sương đầu ngõ vén mây giữa trời', ket: 'Khép lại trọn vẹn.' }
+  };
+  g.KIEU_COT.tim = s => { const q = String(s || '').toLowerCase().normalize('NFC'); return Object.keys(g.KIEU_COT).find(k => g.KIEU_COT[k].tim && new RegExp(g.KIEU_COT[k].tim).test(q)) || null; };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
