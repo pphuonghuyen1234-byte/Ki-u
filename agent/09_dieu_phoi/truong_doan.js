@@ -1,0 +1,14 @@
+/* truong_doan.js: nối trang với agent Trưởng đoàn trên máy chủ (api/truong_doan.mjs), nơi mô hình ngôn ngữ lớn đọc câu lệnh và lập kế hoạch.
+   Không có mạng, chưa gắn khóa, hết lượt hay trả lời chậm thì trả về null, đội tự đọc bằng luật có sẵn như cũ. */
+(function (g) {
+  const K = g.KIEU, DC = K && K.dungCanh; if (!DC) return; const mang = /^https?:$/.test(g.location ? location.protocol : ''), NHO = new Map(); let co = null;
+  const hoi = async () => { if (co !== null) return co; if (!mang) return (co = false); try { const r = await fetch('/api/truong_doan', { signal: AbortSignal.timeout(6000) }); co = r.ok && (await r.json()).co === true; } catch { co = false; } return co; };
+  /* luật kiểm lại mô hình: người xem nói rõ số hồi hoặc chép đúng câu thơ thì mô hình không được chọn khác */
+  const hop = (k, q, cau) => { const h = DC.HOI.find(z => z.id === k.id); if (!h) return null; const so = DC.soHoi(cau); if (so && h.hoi !== so) return null; if (q && q.cau && !(q.cau >= h.a && q.cau <= h.b) && q.hoi && q.hoi.id !== h.id) return null; return h; };
+  K.truongDoan = async (cau, ghi) => { const c = String(cau || '').trim(); if (!c || c.length > 300 || !(await hoi())) return null; if (NHO.has(c)) return NHO.get(c); let r, j; try { r = await fetch('/api/truong_doan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cau: c }), signal: AbortSignal.timeout(15000) }); j = await r.json(); } catch { ghi('Trưởng đoàn', 'Mô hình ngôn ngữ trả lời chậm, đội đọc câu lệnh bằng luật có sẵn.', 'nhe'); return null; }
+    if (!r.ok) { ghi('Trưởng đoàn', `Chưa dùng được mô hình ngôn ngữ (${j.loi || r.status}), đội đọc câu lệnh bằng luật có sẵn.`, 'nhe'); if (r.status === 503) co = false; return null; }
+    const TEN = { tra_truyen: 'tra truyện', xem_doan: 'đọc đoạn', giao_viec: 'giao việc' }; if (Array.isArray(j.buoc) && j.buoc.length) ghi('Trưởng đoàn', `Mô hình ngôn ngữ ${j.may} tự gọi ${j.buoc.length} lần công cụ: ${j.buoc.map(b => `${TEN[b.cong_cu] || b.cong_cu}${b.voi ? ' "' + b.voi + '"' : ''} (${b.kq})`).join(', ')}.`);
+    const q = DC.tim(c); if (j.khong_co) { if (!q.la && (q.cau || DC.soHoi(c))) return null; const o = { la: true, ly: j.ly_do }; NHO.set(c, o); return o; } const h = hop(j, q, c); if (!h) { ghi('Trưởng đoàn', 'Kế hoạch của mô hình lệch với câu lệnh, đội bỏ và đọc lại bằng luật.', 'nhe'); return null; }
+    const L = h.cap.filter(z => (j.cac_cau || []).includes(z[0])), o = { hoi: h, L: L.length ? L : null, cau: q.cau && q.hoi && q.hoi.id === h.id ? q.cau : 0, dai: j.dai || 0, khung: j.khung, pd: j.phu_de, ly: j.ly_do || `hồi ${h.hoi}` }; NHO.set(c, o); return o; };
+  hoi().then(c => { const o = document.getElementById('rap_giong'); if (c && o) o.insertAdjacentText('beforeend', ' Câu lệnh bạn gõ được gửi tới Gemini của Google để hiểu ý, nên đừng gõ thông tin riêng.'); });
+})(typeof globalThis !== 'undefined' ? globalThis : window);
