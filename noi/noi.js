@@ -133,7 +133,12 @@ function moMay(){
  if(mayHua)return mayHua;
  return mayHua=(async()=>{
   const f=document.createElement("iframe");f.id="may";f.title="";f.tabIndex=-1;f.setAttribute("aria-hidden","true");f.src=GOC+"?lang=vi";document.body.append(f);
-  for(let i=0;i<600;i++){await doi(150);const w=f.contentWindow;try{if(w.KIEU&&w.KIEU.xuat&&w.KIEU.theLoai&&w.KIEU_CAT&&w.KIEU.dichTrang&&w.document.readyState!=="loading"){M=w;break}}catch(e){break}}
+  const du=w=>w.KIEU&&w.KIEU.xuat&&w.KIEU.theLoai&&w.KIEU_CAT&&w.KIEU.dichTrang&&w.KIEU.dungCanh&&w.document.querySelector("#xh_ds .the")&&w.document.querySelector("#bb_ds .nvt");
+  /* thiếu tệp nào thì nạp lại, tối đa bốn lần */
+  for(let lan=0;lan<4&&!M;lan++){
+   if(lan){await doi(700*lan);f.contentWindow.location.reload();await doi(300)}
+   for(let i=0,xong=0;i<400;i++){await doi(150);const w=f.contentWindow;try{if(w.document.readyState!=="loading"&&du(w)){M=w;break}if(w.document.readyState==="complete"&&++xong>20)break}catch(e){}}
+  }
   if(!M){loiMay=true;renderAll();return false}
   K=M.KIEU;DC=K.dungCanh;HS=M.KIEU_HO_SO;J=M.KIEU_HOI;HM=new Map(J.hoi.map(h=>[h.id,h]));try{KIEU_THE=M.eval("KIEU_THE")}catch(e){}
   for(const c of M.KIEU_CAT.C)PHIM[c.id]={hoi:c.hoi,ten:c.ten,vi:{tep:c.tep,dai:c.dai,chu:c.chu},...Object.fromEntries(Object.entries(c.ban||{}).map(([b,z])=>[b,{tep:z.tep,dai:z.dai,chu:z.chu}]))};

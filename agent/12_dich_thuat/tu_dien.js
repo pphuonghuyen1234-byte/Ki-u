@@ -14,7 +14,7 @@ globalThis.KIEU_TD = {
     quan_gia: ['Khăn vấn nâu, tóc bạc. Áo đối khâm nâu, giao lĩnh ngà, thường nâu tối.', 'Brown head wrap, silver hair. Brown open robe, ivory cross collar, dark skirt.', '褐色纏頭，銀髮。褐色對襟，象牙色交領，暗褐裳。', ['#7d5c42', '#d8ceb8', '#473a38']],
     bac_ba: ['Khăn vấn tím than. Áo đối khâm tím tro, giao lĩnh ngà, thường xám tím.', 'Dark violet head wrap. Ash violet open robe, ivory cross collar, grey violet skirt.', '暗紫纏頭。灰紫對襟，象牙色交領，紫灰裳。', ['#88839c', '#ddd3c0', '#4b465c']],
     bac_hanh: ['Khăn vấn xanh rêu, ria mỏng. Áo giao lĩnh xanh lá, cổ nâu, dải lưng cam.', 'Moss green head wrap, thin moustache. Green cross collar robe, brown collar, orange sash.', '苔綠纏頭，薄髭。綠色交領袍，褐領，橙腰帶。', ['#5f8355', '#3e3a26', '#b3662a']],
-    ho_ton_hien: ['Mũ cánh chuồn đen. Áo cổ tròn đỏ mận, bổ tử hình chim, đai ngọc, râu dài.', 'Black winged cap. Plum red round collar robe with a bird badge, jade belt, long beard.', '黑色烏紗帽。絳紅圓領袍，飛禽補子，玉帶，長鬚。', ['#672a3c', '#1a1c22', '#c79a3e']]
+    ho_ton_hien: ['Mũ vuông đen hai ô sa. Áo giao lĩnh xanh lục nhạt viền gấm đen thêu hoa, dây thao đỏ hai tua, mày xếch, ria xuôi, chòm râu nhọn.', 'Square black hat with gauze panels. Pale green cross collar robe edged in black floral brocade, red tasselled cord, slanted brows, drooping moustache, pointed beard.', '黑色方巾帽，兩方紗格。淡綠交領袍，黑地繡花錦緣，紅色絲絛雙穗，劍眉、垂髭、尖鬚。', ['#c0cab2', '#221e26', '#ba2824']]
   },
   tu: {
     /* thẻ nhận diện 12 người đầu */

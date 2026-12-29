@@ -14,8 +14,11 @@ async function lay(duong, req) {
   if (req) for (const k of ['range', 'if-none-match']) { const v = req.headers.get(k); if (v) h.set(k, v); }
   if (dung && Date.now() > xetLai) dung = 0;
   let r;
-  for (let i = dung; i < NGUON.length; i++) {
-    r = await fetch(NGUON[i] + duong, { method: req ? req.method : 'GET', headers: h, cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': nang ? 86400 : 60, '400-599': 0 } } });
+  /* GitHub đôi khi rớt vài tệp khi trang xin dồn một lúc, nên thử lại ba lần, lần sau chờ lâu hơn */
+  for (const [i, doi] of [[0, 0], [1, 0], [1, 250], [1, 900]]) {
+    if (i < dung) continue;
+    if (doi) await new Promise(x => setTimeout(x, doi));
+    try { r = await fetch(NGUON[i] + duong + (doi ? '?l=' + doi : ''), { method: req ? req.method : 'GET', headers: h, cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': nang ? 86400 : 60, '300-599': 0 } } }); } catch { r = new Response(null, { status: 502 }); }
     if (r.ok || r.status === 304 || r.status === 416) break;
     if (!i) { dung = 1; xetLai = Date.now() + 120000; }
   }
