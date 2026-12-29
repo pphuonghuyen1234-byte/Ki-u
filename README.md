@@ -9,4 +9,4 @@ Trang chính: https://kieu-twoshores.pages.dev
   * `doan.json` danh mục 94 đoạn cho agent Trưởng đoàn
   * `cloudflare_worker.js` đoạn mã chạy trên Cloudflare
 
-Sửa tệp trong kho này là trang chính tự đổi theo sau chừng một phút.
+Sửa tệp trong kho này là trang chính tự đổi theo: chữ và mã sau chừng một phút, ảnh và phim sau chừng mười phút.

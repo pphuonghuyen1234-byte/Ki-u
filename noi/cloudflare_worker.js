@@ -18,11 +18,11 @@ async function lay(duong, req) {
   for (const [i, doi] of [[0, 0], [1, 0], [1, 250], [1, 900]]) {
     if (i < dung) continue;
     if (doi) await new Promise(x => setTimeout(x, doi));
-    try { r = await fetch(NGUON[i] + duong + (doi ? '?l=' + doi : ''), { method: req ? req.method : 'GET', headers: h, cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': nang ? 86400 : 60, '300-599': 0 } } }); } catch { r = new Response(null, { status: 502 }); }
+    try { r = await fetch(NGUON[i] + duong + (doi ? '?l=' + doi : ''), { method: req ? req.method : 'GET', headers: h, cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': nang ? 600 : 60, '300-599': 0 } } }); } catch { r = new Response(null, { status: 502 }); }
     if (r.ok || r.status === 304 || r.status === 416) break;
     if (!i) { dung = 1; xetLai = Date.now() + 120000; }
   }
-  const o = new Headers({ 'content-type': LOAI[duoi] || 'application/octet-stream', 'cache-control': r.ok || r.status === 304 ? (nang ? 'public, max-age=86400' : 'public, max-age=60') : 'no-store', 'x-content-type-options': 'nosniff' });
+  const o = new Headers({ 'content-type': LOAI[duoi] || 'application/octet-stream', 'cache-control': r.ok || r.status === 304 ? (nang ? 'public, max-age=600' : 'public, max-age=60') : 'no-store', 'x-content-type-options': 'nosniff' });
   for (const k of ['etag', 'content-range', 'accept-ranges']) { const v = r.headers.get(k); if (v) o.set(k, v); }
   if (nang && r.headers.get('content-length')) o.set('content-length', r.headers.get('content-length'));
   return new Response(r.status === 304 ? null : r.body, { status: r.status, headers: o });
