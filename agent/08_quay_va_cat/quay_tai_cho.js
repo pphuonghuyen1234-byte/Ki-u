@@ -4,7 +4,7 @@
 (function (g) {
   const K = g.KIEU, V = K && K.dien, S = V && V.sk, DL = g.KIEU_MAY_QUAY, GH = g.KIEU_GHEP; if (!S || !DL) return;
   const am = (v, n) => (v < 0 ? 'âm ' : '') + vn(Math.abs(v), n), kep = (v, a, b) => Math.min(b, Math.max(a, v)), vn = (v, n = 1) => v.toFixed(n).replace('.', ','), nghin = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), nhuong = () => new Promise(r => setTimeout(r, 0)), phut = s => s < 90 ? `${Math.max(1, Math.round(s))} giây` : `${vn(s / 60)} phút`;
-  const TEN = { nguoi_ke: ['Người kể', '說書人', 'Narrator'], thuy_kieu: ['Thúy Kiều', '翠翹', 'Thuy Kieu'], thuy_van: ['Thúy Vân', '翠雲', 'Thuy Van'], vuong_quan: ['Vương Quan', '王觀', 'Vuong Quan'], kim_trong: ['Kim Trọng', '金重', 'Kim Trong'] }, MAU = { thuy_kieu: '#965a8c', kim_trong: '#3c6a9a', thuy_van: '#a8661a', vuong_quan: '#2a705f' }, NGU = { vi: 0, zh: 1, en: 2 };
+  const TEN = { nguoi_ke: ['Người kể', '說書人', 'Narrator'], thuy_kieu: ['Thúy Kiều', '翠翹', 'Thuy Kieu'], thuy_van: ['Thúy Vân', '翠雲', 'Thuy Van'], vuong_quan: ['Vương Quan', '王觀', 'Vuong Quan'], kim_trong: ['Kim Trọng', '金重', 'Kim Trong'] }, MAU = { thuy_kieu: '#965a8c', kim_trong: '#3c6a9a', thuy_van: '#a8661a', vuong_quan: '#2a705f' }, NGU = { vi: 0, zh: 1, en: 2, pt: 2 };
   const KHO = { doc: { W: 720, H: 1280, cx: 0, cy: 170, cw: 720, ch: 786 }, ngang: { W: 1280, H: 720, cx: 0, cy: 0, cw: 1280, ch: 720 } };
 
   /* ---------- 1. Đọc lệnh: bỏ dấu rồi dò, gõ có dấu hay không dấu, Việt, Trung hay Anh đều được ---------- */
