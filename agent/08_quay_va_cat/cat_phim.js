@@ -121,5 +121,5 @@
     K.keHoach = { h, L, c, ban: b }; dispatchEvent(new CustomEvent('kieu_ke_hoach')); denMan(); return chayQuay({ canh: c, id: c.id }, q.hoi.ten); }
   $('goc_quay').addEventListener('click', () => { if (!KQ || KQ.dang || !doan) return; const c = C[doan.manh[0].i]; $('cau').value = c.ten[0]; tuQuay(c.ten[0]); });
   $('goc_lai').addEventListener('click', () => { if (lanCuoi) tuQuay(lanCuoi); }); $('nut_cat').addEventListener('click', () => lam($('cau').value.trim() || 'cả bản gốc')); document.addEventListener('click', e => { const b = e.target.closest('button[data-tuquay]'); if (b) { const c = b.textContent.trim(); $('cau').value = c; tuQuay(c); } }); if (matchMedia('(max-width:640px)').matches) $('goc_khung').value = 'doc';
-  { const c0 = C.find(c => c.id === 'trao_duyen') || C[0]; if (c0) v.poster = `phim/moi/bia/${c0.id}.jpg`; } g.KIEU_CAT = { tim, lam, tuQuay, chieu, cat, get doan() { return doan; }, C, dai: T0 };
+  { const c0 = C.find(c => c.id === 'trao_duyen') || C[0]; if (c0) v.poster = c0.id === 'trao_duyen' ? 'phim/moi/bia/trao_duyen_to.jpg' : `phim/moi/bia/${c0.id}.jpg`; } g.KIEU_CAT = { tim, lam, tuQuay, chieu, cat, get doan() { return doan; }, C, dai: T0 };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
