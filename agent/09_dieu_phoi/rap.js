@@ -8,7 +8,7 @@
   const KHOP = { thanh_minh: { ten: 'Tiết Thanh minh', nhip: 'KIEU_NHIP2', tep: 'tap2', bia: 'bia2', luu: 'Tiet_Thanh_minh', noi: 'đồng cỏ, gò mả và bờ suối', vat: 'giỏ lễ, hương, vàng mã' }, thoa: { ten: 'Chiếc thoa bên tường', nhip: 'KIEU_NHIP', tep: 'tap1', bia: 'bia', luu: 'Chiec_thoa_ben_tuong', noi: 'hai bên tường hoa', vat: 'thoa vàng, khăn hồng' } };
   for (const k in KHOP) { const f = KHOP[k], g0 = globalThis[f.nhip]; if (!g0) { delete KHOP[k]; continue; } f.G = K.nho.moGoi(g0); f.hat = Object.values(f.G.vai).reduce((a, z) => a + z[0], 0); f.luot = f.G.canh.reduce((a, c) => a + c.luot.length, 0); f.am = f.G.canh.reduce((a, c) => a + c.luot.reduce((b, l) => b + l.vi.split(/\s+/).length, 0), 0); }
   let phim = KHOP.thanh_minh ? 'thanh_minh' : 'thoa', G = KHOP[phim].G; const duong = k => `phim/${KHOP[phim].tep}_${k}.mp4`;
-  let kho = innerWidth < 700 ? 'doc' : 'ngang', pd = 'vi', xuong = false, chay = 0, dangLam = false, blob = {};
+  let kho = 'ngang', pd = 'vi', xuong = false, chay = 0, dangLam = false, blob = {};
   /* ---- bảng agent nhỏ, chia theo từng Agent chính ---- */
   const o = $('rap_bang'), O = {}; const mau0 = K.nho.hang(Object.values(G.lay(G.dai * .5).ai)[0].mau, null, { w: 900, kd: G.kd, tl: Object.values(G.tl || {})[0] }); $('rap_dem').textContent = K.nho.demAgent();
   o.innerHTML = mau0.map(([n, ds]) => `<div class="rnhom"><h3>${n}</h3><ul>${ds.map(([a]) => `<li data-a="${a}"><b>${a}</b><span>chờ lệnh</span></li>`).join('')}</ul></div>`).join(''); for (const l of o.querySelectorAll('li')) O[l.dataset.a] = { l, s: l.querySelector('span'), t: '' };
