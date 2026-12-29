@@ -82,7 +82,7 @@ dung:["Dừng", "Stop", "停止"],
 bVoice:["Giọng nói", "Voice", "配音"],
 bSub:["Phụ đề", "Subtitles", "字幕"],
 chonD:["Chọn đoạn", "Passage", "選擇段落"],
-rieng:["Câu lệnh được gửi tới Gemini của Google để hiểu ý, nên đừng gõ thông tin riêng. Hình và giọng do AI tạo.", "Your brief is sent to Google Gemini to be understood, so leave out private details. Pictures and voices are AI-made.", "指令會傳送至 Google Gemini 以理解需求，請勿輸入個人資料。畫面與配音由 AI 生成。"],
+rieng:["Câu lệnh được gửi tới mô hình ngôn ngữ Gemma 4 trên Cloudflare để hiểu ý, nên đừng gõ thông tin riêng. Hình và giọng do AI tạo.", "Your brief is sent to the Gemma 4 language model on Cloudflare, so leave out private details. Pictures and voices are AI-made.", "指令會傳送至 Cloudflare 上的 Gemma 4 語言模型以理解需求，請勿輸入個人資料。畫面與配音由 AI 生成。"],
 daDung:["Đã dừng, chưa có phim mới.","Stopped. No new film yet.","已停止，尚無新片。"],
 docLenh:["Đang đọc câu lệnh của bạn.","Reading your brief.","正在閱讀你的指令。"],
 mayMo:["Đang mở kho truyện và gọi đội agent, chờ vài giây.", "Opening the archive and calling the agents, a few seconds.", "正在開啟故事庫並召集智能體，請稍候。"],
@@ -125,7 +125,7 @@ const TAGN={cc:["pd",["Phạm vi công cộng","Public domain","公有領域"]],
 const NOIBAT=["trao_duyen","buon_trong","gay_dan_kim","van_noi_duyen","xu_kien","chia_tay_thuc","to_tinh","quan_gia","ban_khoan","tu_biet_giac_duyen","thuc_tham","ke_loi_the","hua_so_khanh","ma_kieu","van","mo_dau","bac_ba","gap_tu_ba","ma_giam_sinh","hau_ruou","thuong_minh","ky_giay","tu_dung_vung"];
 
 /* ---------- bộ máy: đội agent thật, chạy trong một khung ẩn, lấy từ cùng kho GitHub ---------- */
-const GOC="/may/",KHOPHIM=/pages\.dev$/.test(location.hostname)?"https://kieu2shores.vercel.app/":GOC; /* /may/ là kho GitHub; phim quay sẵn phát thẳng từ Vercel cho nhẹ */
+const GOC="/may/",KHOPHIM=GOC; /* /may/ là kho GitHub, do đoạn mã trên Cloudflare chuyển tới */
 let M=null,K=null,DC=null,HS=null,J=null,HM=new Map(),KIEU_THE=[],PHIM={},loiMay=false;
 const doi=ms=>new Promise(r=>setTimeout(r,ms)),mi=i=>M.document.getElementById(i);
 let mayHua=null;
