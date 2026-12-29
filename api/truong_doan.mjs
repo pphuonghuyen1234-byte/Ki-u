@@ -5,7 +5,7 @@ import DOAN from './_doan.mjs';
 
 export const maxDuration = 30;
 const GOC = process.env.GEMINI_BASE || 'https://generativelanguage.googleapis.com', MAY = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite,gemini-3.6-flash,gemini-3.8-flash').split(',').map(s => s.trim()).filter(Boolean);
-const khoa = () => (process.env.GEMINI_API_KEY || '').trim(), HAN = 23000, MOT = 9000, VONG = 6;
+const khoa = () => (process.env.GEMINI_API_KEY || '').trim(), HAN = 13000, MOT = 6000, VONG = 6;
 const THEO = new Map(DOAN.map(d => [d.id, d])), tra = (o, m = 200) => Response.json(o, { status: m, headers: { 'Cache-Control': 'no-store' } });
 const bo = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'), chu = s => bo(s).split(/[^a-z0-9\u4e00-\u9fff]+/).filter(w => w.length > 1);
 const daiCau = d => d.cau.reduce((s, c) => s + c.dai + .6, 2.3), KHO = DOAN.map(d => bo([d.ten, d.nguoi.join(' '), d.tim, ...d.cau.map(c => c.vi + ' ' + c.en + ' ' + c.zh)].join(' ')));
