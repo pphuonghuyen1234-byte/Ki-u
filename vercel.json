@@ -4,11 +4,20 @@
   ],
   "headers": [
     {
-      "source": "/(phim|nen|tranh)/(.*)",
+      "source": "/(nen|tranh)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
+      "source": "/phim/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=600"
         }
       ]
     }
