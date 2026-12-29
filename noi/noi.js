@@ -1,0 +1,552 @@
+/* noi.js: nối cái vỏ kieu-twoshores.pages.dev với đội agent và kho dữ liệu trong GitHub này.
+   Vỏ nằm nguyên trên Cloudflare Pages. Một đoạn mã nhỏ ở đó (noi/cloudflare_worker.js) thay phần dữ liệu mẫu bằng tệp này, và chuyển mọi địa chỉ /may/ về kho.
+   Sửa ở GitHub xong là trang tự cập nhật, không phải tải gì lên Cloudflare.
+   Muốn sửa chữ trên trang: tìm trong bảng S bên dưới, mỗi dòng có ba tiếng Việt, Anh, Trung. */
+{
+/* ---------- gắn thêm vào vỏ những chỗ nó chưa có ---------- */
+{
+ const q=s=>document.querySelector(s),them=(noi,e,h)=>e.insertAdjacentHTML(noi,h);
+ document.querySelectorAll(".sample[data-i=sample]").forEach((e,i)=>{if(i)e.dataset.i="thatD"});
+ const chonDoan=id=>`<div class="ctrl"><div class="fld" style="margin:0"><label for="${id}" data-i="chonD"></label><select id="${id}"></select></div></div>`;
+ /* biểu mẫu: gợi ý câu lệnh, giọng nói, phụ đề */
+ q("#prompt").maxLength=300;them("afterend",q("#prompt"),`<div class="chips" id="goiy"></div>`);
+ them("beforebegin",q("#runBtn").closest(".acts"),`<div class="row2"><div class="fld"><label for="giong" data-i="bVoice"></label><select id="giong"></select></div><div class="fld"><label for="phude" data-i="bSub"></label><select id="phude"></select></div></div>`);
+ them("afterend",q("#runBtn").closest(".acts"),`<p class="rieng" id="mayBao" role="status"></p><p class="rieng" data-i="rieng"></p>`);
+ /* cột phải: màn chiếu đứng trên, tiến trình agent đứng dưới */
+ const tien=q("#agents").closest(".card"),cot=document.createElement("div");cot.className="cotphai";tien.replaceWith(cot);
+ them("beforeend",cot,`<div class="card" id="manchieu"><h3 data-i="outH"></h3><div class="man"><video id="phim" controls playsinline preload="metadata"></video><canvas id="xem" width="960" height="540" hidden></canvas></div><div class="tranhra" id="tranhRa" hidden></div><div class="tien" id="tien" hidden><div><i></i></div><span></span></div><p class="phimt" id="phimT"></p><div class="acts" id="nutPhim"><a class="btn" id="taiPhim" data-i="taiPhim" hidden></a><button class="btn" id="quayDoan" type="button" data-i="quayDoan" hidden></button><button class="btn ghost" id="quayLai" type="button" data-i="quayLai" hidden></button><button class="btn ghost" id="dung" type="button" data-i="dung" hidden></button></div><h3 id="tapH" class="taph" hidden></h3><div class="eps" id="cacTap"></div></div>`);
+ cot.append(tien);q("#nutPhim").before(q("#gate"));q("#gateMsg").setAttribute("role","status");them("afterend",q("#gateMsg"),`<ol id="gateDs"></ol>`);
+ /* các mục khác */
+ q("#annToggle").closest("label").before(document.createRange().createContextualFragment(chonDoan("chonDich")));
+ them("afterend",q("#cRule"),`<div class="card" style="margin-top:20px"><h3 data-i="luatH"></h3><ul class="notes" id="cLuat"></ul></div>`);
+ them("afterend",q("#lineage"),`<p class="rule" id="rTom" style="margin:0 0 14px"></p>`);
+ them("beforebegin",q("#exps"),chonDoan("chonXuat"));
+ const nut=document.createElement("div");nut.className="acts";q("#toStudio").replaceWith(nut);them("beforeend",nut,`<button class="btn" id="taiHet" type="button" data-i="taiHet"></button><button class="btn ghost" id="toStudio" type="button" data-i="backStudio"></button>`);
+}
+/* ---------- i18n ---------- */
+const S={
+langLabel:["Ngôn ngữ","Language","語言"],
+t1:["Kim Vân","Kim Vân","金雲"],t2:["Kiều","Kiều","翹"],t3:["Truyện","Truyện","傳"],
+a1:["từ trang sách Thanh Tâm","from a Qing-era novel","一卷青心"],
+a2:["đến lời thơ Nguyễn Du\nvà ra muôn phương","to Nguyễn Du's verse,\nand out to the world","兩岸詩心 · 共赴天下"],
+kicker:["Dự thi Hong Kong AI Agents Challenge","Hong Kong AI Agents Challenge entry","香港AI智能體挑戰賽 · 參賽作品"],
+intro:["Hơn hai trăm năm trước, Nguyễn Du chuyển một tiểu thuyết Trung Hoa thành kiệt tác thi ca Việt Nam. Hôm nay, chín tác tử AI tiếp nối hành trình ấy: chỉ từ một câu lệnh, dựng nên thế giới truyện, kịch bản, storyboard Guofeng, bản dịch Trung – Anh có chú giải và báo cáo bản quyền, để Truyện Kiều đi ra thế giới từ Hồng Kông.","Two centuries ago, Nguyễn Du turned a little-known Chinese novel into Vietnam's greatest poem. Now nine AI agents carry the story on: from a single prompt they build its world, scripts, Guofeng storyboards, annotated Chinese–English translations and a rights report, ready to take Kiều to the world from Hong Kong.","兩百年前，阮攸將青心才人的章回小説《金雲翹傳》改寫為喃字長詩，成就越南文學的不朽經典。如今，九個AI智能體接續這段跨越兩岸的旅程：只需一句指令，便能構建世界觀、撰寫劇本、繪製國風分鏡、生成附註釋的中英譯文與版權報告，讓這部經典從香港走向世界。"],
+s1:["tác tử AI","AI agents","AI智能體"],s2:["ngôn ngữ","languages","種語言"],s3:["câu lệnh","prompt","句指令"],
+enter:["Mở cuộn · vào studio","Unroll · enter the studio","展卷 · 進入工作室"],
+coverFoot:["Truyện Kiều · Nguyễn Du (1765–1820) · Kim Vân Kiều truyện · Thanh Tâm Tài Nhân","The Tale of Kiều · Nguyễn Du (1765–1820) · after Jin Yun Qiao Zhuan by Qingxin Cairen","阮攸（1765–1820）《金雲翹傳》 · 源自青心才人同名章回小説"],
+nStudio:["Studio","Studio","工作室"],nBible:["Story Bible","Story bible","世界觀"],nBoard:["Storyboard","Storyboard","分鏡"],nTrans:["Bản dịch","Translation","翻譯"],nComp:["Kiểm duyệt","Compliance","合規"],nRights:["Bản quyền","Rights","版權"],nExport:["Xuất hồ sơ","Export","導出"],
+sample:["Kết quả thật · đội agent tự làm ngay trong trình duyệt của bạn", "Live output · made by the agents in your own browser", "真實結果 · 由智能體於你的瀏覽器即時生成"],
+stH:["Từ một câu lệnh đến cả bộ hồ sơ sản xuất","From one prompt to a full production package","一句指令，生成整套製作文件"],
+stP:["Viết yêu cầu, bấm chạy và xem từng tác tử nhận việc. Agent dừng ở hai điểm để bạn duyệt trước khi đi tiếp.","Write the brief, press run and watch each agent take its task. The run stops twice for your approval before going on.","寫下需求，點擊運行，觀看每個智能體接手任務。流程會在兩處暫停，等待你審核後繼續。"],
+bH:["Yêu cầu sáng tác","Creative brief","創作需求"],bPrompt:["Câu lệnh","Prompt","指令"],bFmt:["Thể loại","Format","形式"],bEps:["Số tập","Episodes","集數"],bMkt:["Thị trường","Markets","目標市場"],bAge:["Độ tuổi","Age rating","年齡分級"],bStyle:["Phong cách","Visual style","畫風"],
+run:["Chạy Agent","Run the agent","運行智能體"],running:["Đang chạy…","Running…","運行中…"],again:["Chạy lại","Run again","重新運行"],reset:["Đặt lại","Reset","重置"],
+pH:["Tiến trình Agent","Agent run","運行進度"],approve:["Duyệt và tiếp tục","Approve and continue","批准並繼續"],revise:["Yêu cầu sửa","Ask for changes","要求修改"],
+gateA:["Điểm duyệt 1: kế hoạch quay đã xong, xem các câu bên dưới rồi duyệt để đội vẽ và quay.", "Checkpoint 1: the shooting plan is ready. Check the lines below, then approve to start drawing and filming.", "審核點一：拍攝方案已備妥，請看下列台詞，批准後開始繪製與拍攝。"],
+gateB:["Điểm duyệt 2: bản dựng đã xong, bạn xem thử rồi duyệt để đóng gói hồ sơ.", "Checkpoint 2: your version is ready. Have a look, then approve the package.", "審核點二：成品已完成，請過目後批准打包。"],
+stWait:["Chờ","Queued","排隊"],stRun:["Đang chạy","Running","運行中"],stDone:["Xong","Done","完成"],stGate:["Chờ duyệt","Needs approval","待審核"],
+doneLog:["Hoàn tất. Bộ hồ sơ của đoạn này đã sẵn ở mục Xuất hồ sơ.", "Finished. The package for this passage is in the Export tab.", "完成。此段檔案已在「導出」頁就緒。"],
+k1:["nhất quán nhân vật","character consistency","角色一致性"],k2:["khung hình", "shots", "鏡頭"],k3:["nhãn tuổi", "age label", "年齡標籤"],k4:["tài sản gắn nhãn", "assets tagged", "資產已標註"],
+biH:["Story Bible: thế giới truyện đã được khoá","Story bible: the world, locked","世界觀：已鎖定"],
+biP:["Mọi tác tử phải tra cứu ở đây trước khi viết hoặc vẽ, nên nhân vật và tình tiết luôn nhất quán qua các tập.","Every agent checks here before it writes or draws, so characters and plot stay consistent across episodes.","每個智能體在寫作或繪畫前都要查閲此處，確保人物與情節在各集之間保持一致。"],
+logline:["Một thiếu nữ tài sắc bán mình cứu cha, trôi dạt mười lăm năm qua lầu xanh, ghen tuông và chiến loạn, rồi trở về đoàn viên khi đã thấu cả tài lẫn mệnh.","A gifted young woman sells herself to save her father, drifts for fifteen years through brothels, jealousy and war, and returns home having learned what talent and fate cost.","才貌雙全的少女賣身救父，十五年間輾轉青樓、妒恨與戰亂，終得團圓，看透才與命。"],
+arcH:["Mạch 20 hồi", "Twenty chapters", "二十回結構"],setH:["Bối cảnh đã khoá","Locked setting","已鎖定設定"],lockL:["Khoá ngoại hình","Look lock","外形鎖定"],
+sbH:["Storyboard Guofeng, mỗi khung có điểm nhất quán","Guofeng storyboards, each frame scored","國風分鏡，每幀附一致性評分"],
+sbP:["Điểm là phần mốc mặt, tỉ lệ người và trang phục khớp với thẻ nhận diện đã khoá. Dưới 0,80 thì đội báo lại cho người duyệt.", "The score is the share of face, body and costume marks that match the locked identity card. Below 0.80 the agents report it to the reviewer.", "評分為臉部、體態與服飾量測點與已鎖定識別卡的吻合比例，低於 0.80 即通報審核人。"],
+noChar:["không có nhân vật","no character","無角色"],
+
+trH:["Bản dịch có lớp chú giải điển cố","Translations with a layer of allusions","附典故註釋的譯文"],
+trP:["Agent nhận ra các điển cố Trung Hoa nằm sẵn trong thơ Nguyễn Du và chú thích cho khán giả quốc tế.","The agent spots the Chinese allusions inside Nguyễn Du's verse and annotates them for international audiences.","智能體識別阮攸詩中的中國典故，併為國際觀眾加註。"],
+trDraft:["Bản dịch mới do máy dịch, nhóm soát · cần người hiệu đính trước khi phát hành", "New translations are machine-made and team-checked · a human editor is needed before release", "新譯文由機器翻譯、小組覆核 · 發行前須經人工校訂"],
+annT:["Hiện chú giải","Show annotations","顯示註釋"],termH:["Bộ thuật ngữ khoá","Locked termbase","鎖定術語庫"],
+lVi:["Nguyên văn","Original","原文"],lEn:["Tiếng Anh","English","英文"],lZh:["Tiếng Trung","Chinese","中文"],
+coH:["Cổng kiểm duyệt theo thị trường và độ tuổi","A compliance gate for each market and age","按市場與年齡分級的合規關卡"],
+coP:["Truyện Kiều có buôn người, lầu xanh, bạo lực và tự vẫn. Agent gắn cờ từng cảnh và đề xuất cách xử lý, người duyệt quyết định cuối cùng.","Kiều involves trafficking, brothels, violence and suicide. The agent flags each scene and proposes a treatment; a human reviewer decides.","《金雲翹傳》涉及人口買賣、青樓、暴力與自盡。智能體逐場標記並提出處理建議，由人工審核最終決定。"],
+thEp:["Đoạn", "Passage", "段落"],thIssue:["Vấn đề","Issue","問題"],thSev:["Nhãn", "Label", "標籤"],thFix:["Đề xuất xử lý","Suggested treatment","處理建議"],
+sumH:["đoạn nhãn 16+", "passages rated 16+", "段 16+"],sumM:["đoạn nhãn 13+", "passages rated 13+", "段 13+"],sumL:["đoạn mọi tuổi xem được", "passages for all ages", "段適合全齡"],
+ruleT2:["Phần luật chỉ để tham khảo, cần chuyên gia pháp lý của từng thị trường xác nhận.", "For reference only; needs sign-off from a legal expert in each market.", "法規內容僅供參考，須由各市場法律專家確認。"],
+riH:["Phả hệ chuyển thể và nhãn bản quyền","Adaptation lineage and rights tags","改編溯源與版權標籤"],
+riP:["Mỗi tài sản được truy vết về nguồn gốc của nó, nên báo cáo cấp phép tự sinh ra thay vì phải rà tay.","Every asset is traced to its source, so the licensing report writes itself instead of being checked by hand.","每項資產都可追溯來源，授權報告自動生成，無需人工排查。"],
+thAsset:["Tài sản","Asset","資產"],thSrc:["Nguồn","Source","來源"],thTag:["Nhãn","Tag","標籤"],
+exH:["Bộ hồ sơ sản xuất sẵn sàng bàn giao","A production package ready to hand over","可交付的整套製作文件"],
+exP:["Production Packager gom mọi đầu ra thành các file studio quen dùng.","The Production Packager turns every output into the files studios already use.","打包智能體將所有產出整理為製片公司常用的文件格式。"],
+exBtn:["Tải tệp", "Download", "下載"],
+conP:["Tải cả bộ một lần: kịch bản, bảng cảnh, phụ đề, bản quyền, kiểm duyệt và phim của đoạn đang chọn.", "Download everything at once: script, shot list, subtitles, rights, compliance and the film of the chosen passage.", "一次下載全部：所選段落的劇本、鏡頭表、字幕、版權、合規報告與影片。"],
+backStudio:["Về Studio","Back to the studio","返回工作室"],
+thatD:["Dữ liệu thật · lấy từ kho truyện của dự án", "Real data · from the project's own archive", "真實資料 · 取自本項目故事庫"],
+taiHet:["Tải cả bộ hồ sơ", "Download the whole package", "下載整套檔案"],
+outH:["Đầu ra", "Output", "產出"],
+taiPhim:["Tải về máy", "Download", "下載"],
+quayLai:["Dựng cách khác", "Try another version", "換一種拍法"],
+quayDoan:["Quay đoạn này", "Film this passage", "拍攝此段"],
+dung:["Dừng", "Stop", "停止"],
+bVoice:["Giọng nói", "Voice", "配音"],
+bSub:["Phụ đề", "Subtitles", "字幕"],
+chonD:["Chọn đoạn", "Passage", "選擇段落"],
+rieng:["Câu lệnh được gửi tới Gemini của Google để hiểu ý, nên đừng gõ thông tin riêng. Hình và giọng do AI tạo.", "Your brief is sent to Google Gemini to be understood, so leave out private details. Pictures and voices are AI-made.", "指令會傳送至 Google Gemini 以理解需求，請勿輸入個人資料。畫面與配音由 AI 生成。"],
+daDung:["Đã dừng, chưa có phim mới.","Stopped. No new film yet.","已停止，尚無新片。"],
+docLenh:["Đang đọc câu lệnh của bạn.","Reading your brief.","正在閱讀你的指令。"],
+mayMo:["Đang mở kho truyện và gọi đội agent, chờ vài giây.", "Opening the archive and calling the agents, a few seconds.", "正在開啟故事庫並召集智能體，請稍候。"],
+mayLoi:["Chưa mở được bộ máy quay phim. Kiểm tra mạng rồi tải lại trang.", "The film engine did not open. Check your connection and reload.", "拍片引擎未能開啟，請檢查網絡後重新載入。"],
+luatH:["Căn cứ từng thị trường và lưu ý văn hoá", "Rules by market and cultural notes", "各市場依據與文化提示"]
+};
+const LI={vi:0,en:1,zh:2};
+let lang="vi";
+try{const s=localStorage.getItem("kieu-lang");if(s in LI)lang=s}catch(e){}
+const T=k=>(S[k]||["?","?","?"])[LI[lang]];
+const L=a=>Array.isArray(a)?a[LI[lang]]:a;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2600)};
+/* ---------- lựa chọn trên biểu mẫu ---------- */
+/* mỗi thể loại ứng với một kiểu đầu ra thật của đội agent: khung, độ dài */
+const FORMATS=[[["Mini-series hoạt hình","Animated mini-series","動畫短劇"],"ngang","38"],[["Truyện tranh","Comic","漫畫"],"tranh","38"],[["Audio drama","Audio drama","廣播劇"],"am","90"],[["Video ngắn","Short video","短影片"],"ngang","22"]];
+const STYLES=[["Guofeng trên lụa Việt","Guofeng on Vietnamese silk","越南絹本國風"]];
+const VOICES=[["vi",["Tiếng Việt","Vietnamese","越南語"]],["zh",["Tiếng Trung","Mandarin","國語"]],["en",["Tiếng Anh","English","英語"]]];
+const SUBS=[["vi",["Tiếng Việt","Vietnamese","越南文"]],["zh",["Tiếng Trung","Chinese","中文"]],["en",["Tiếng Anh","English","英文"]],["pt",["Tiếng Bồ Đào Nha","Portuguese","葡萄牙文"]],["tat",["Tắt","Off","關閉"]]];
+/* mã thị trường của vỏ, tên, mã trong hồ sơ kiểm duyệt */
+const MARKETS=[["hk",["Hồng Kông","Hong Kong","香港"],"hk"],["cn",["Trung Quốc đại lục","Mainland China","中國內地"],"cn"],["intl",["Quốc tế","International","國際"],"qt"],["vn",["Việt Nam","Vietnam","越南"],"vn"]];
+const PROMPT=["Chuyển thể Truyện Kiều thành mini-series hoạt hình 6 tập, phong cách Guofeng trên lụa Việt, cho khán giả Hồng Kông và quốc tế.","Adapt The Tale of Kiều into a 6-episode animated mini-series, Guofeng on Vietnamese silk, for Hong Kong and international audiences.","將《金雲翹傳》改編為6集動畫短劇，越南絹本國風，面向香港及國際觀眾。"];
+const GOIY=[["Trao duyên","Passing on the vow","託緣"],["Buồn trông cửa bể","Sorrow gazing at the sea","愁望海門"],["Kiều gặp Kim Trọng ngày xuân","Kiều meets Kim Trọng in spring","翠翹春日初遇金重"],["Hồi 12, quan xử kiện","Chapter 12, before the magistrate","第十二回 公堂"]];
+const AGENTS=[
+ ["Showrunner",["Điều phối · lập kế hoạch","Orchestrator · plans the job","總控 · 規劃任務"]],
+ ["Lore Keeper",["Story Bible · thế giới truyện","Keeps the story bible","世界觀管理"]],
+ ["Story Writer",["Dàn ý và kịch bản","Outlines and scripts","大綱與劇本"]],
+ ["Storyboard Director",["Phân cảnh và máy quay","Shots and camera","分鏡與鏡頭"]],
+ ["Guofeng Artist",["Tạo hình nhất quán","Consistent Guofeng art","國風一致畫面"]],
+ ["Bridge Translator",["Dịch Trung và Anh, chú giải","Chinese and English, notes","中英翻譯與注釋"]],
+ ["Culture Verifier",["Kiểm chứng văn hoá","Cultural fact-check","文化考證"]],
+ ["Compliance Gate",["Cấm kỵ và thị trường","Taboos and markets","禁忌與市場合規"]],
+ ["Rights Ledger",["Phả hệ và bản quyền","Lineage and rights","溯源與版權"]],
+ ["Production Packager",["Quay, trộn tiếng, đóng gói hồ sơ","Films, mixes, packages","拍攝、混音與打包"]]
+];
+const LINEAGE=[{z:"金雲翹傳",n:["Kim Vân Kiều truyện","Jin Yun Qiao Zhuan","金雲翹傳"],s:["Thanh Tâm Tài Nhân · tiểu thuyết Trung Hoa","Qingxin Cairen · Chinese novel","青心才人 · 中國小說"]},{z:"阮攸",n:["Truyện Kiều","The Tale of Kiều","《金雲翹傳》（阮攸）"],s:["Nguyễn Du · 3.254 câu lục bát","Nguyễn Du · 3,254 lines of six-eight verse","阮攸 · 3254句六八體詩"]},{z:"翹·兩岸",n:["Kiều: Two Shores","Kiều: Two Shores","翹·兩岸"],s:["Chuyển thể mới · 2026","New adaptation · 2026","新改編 · 2026"],new:1}];
+const TAGN={cc:["pd",["Phạm vi công cộng","Public domain","公有領域"]],moi:["or",["Sáng tác mới","New work","全新創作"]],mo:["pd",["Mã nguồn mở","Open licence","開放授權"]],han:["ai",["Dùng có điều kiện","Conditional","附條件使用"]]};
+/* đoạn được ưu tiên khi chia cả truyện thành N tập */
+const NOIBAT=["trao_duyen","buon_trong","gay_dan_kim","van_noi_duyen","xu_kien","chia_tay_thuc","to_tinh","quan_gia","ban_khoan","tu_biet_giac_duyen","thuc_tham","ke_loi_the","hua_so_khanh","ma_kieu","van","mo_dau","bac_ba","gap_tu_ba","ma_giam_sinh","hau_ruou","thuong_minh","ky_giay","tu_dung_vung"];
+
+/* ---------- bộ máy: đội agent thật, chạy trong một khung ẩn, lấy từ cùng kho GitHub ---------- */
+const GOC="/may/",KHOPHIM=/pages\.dev$/.test(location.hostname)?"https://kieu2shores.vercel.app/":GOC; /* /may/ là kho GitHub; phim quay sẵn phát thẳng từ Vercel cho nhẹ */
+let M=null,K=null,DC=null,HS=null,J=null,HM=new Map(),KIEU_THE=[],PHIM={},loiMay=false;
+const doi=ms=>new Promise(r=>setTimeout(r,ms)),mi=i=>M.document.getElementById(i);
+let mayHua=null;
+function moMay(){
+ if(mayHua)return mayHua;
+ return mayHua=(async()=>{
+  const f=document.createElement("iframe");f.id="may";f.title="";f.tabIndex=-1;f.setAttribute("aria-hidden","true");f.src=GOC+"?lang=vi";document.body.append(f);
+  for(let i=0;i<600;i++){await doi(150);const w=f.contentWindow;try{if(w.KIEU&&w.KIEU.xuat&&w.KIEU.theLoai&&w.KIEU_CAT&&w.KIEU.dichTrang&&w.document.readyState!=="loading"){M=w;break}}catch(e){break}}
+  if(!M){loiMay=true;renderAll();return false}
+  K=M.KIEU;DC=K.dungCanh;HS=M.KIEU_HO_SO;J=M.KIEU_HOI;HM=new Map(J.hoi.map(h=>[h.id,h]));try{KIEU_THE=M.eval("KIEU_THE")}catch(e){}
+  for(const c of M.KIEU_CAT.C)PHIM[c.id]={hoi:c.hoi,ten:c.ten,vi:{tep:c.tep,dai:c.dai,chu:c.chu},...Object.fromEntries(Object.entries(c.ban||{}).map(([b,z])=>[b,{tep:z.tep,dai:z.dai,chu:z.chu}]))};
+  M.Element.prototype.scrollIntoView=()=>{};M.scrollTo=()=>{};
+  for(const i of ["goc_kqv","goc_v"]){const v=mi(i);v.muted=true;v.play=()=>Promise.resolve()}
+  M.KIEU_GIAO_DIEN.doiNgu(lang);
+  if(!curPhim)curPhim="trao_duyen";
+  renderAll();return true;
+ })();
+}
+/* chữ do bộ máy sinh ra: đổi sang tiếng đang chọn */
+const dt=s=>{s=String(s??"");if(lang==="vi"||!s||!K)return s;return K.dichTrang.tra(s,lang)||(K.D?K.D(s):s)||s};
+const tenNv=id=>id==="nguoi_ke"?L(["Người kể","Narrator","旁白"]):K.tenNv?K.tenNv(id):DC.TEN[id][0];
+const tenHoi=n=>L([`Hồi ${n}`,`Chapter ${n}`,`第${n}回`]);
+const phut=s=>{s=Math.round(s);const p=Math.floor(s/60),g=s%60;return s<90?L([`${s} giây`,`${s} seconds`,`${s} 秒`]):L([`${p} phút ${g} giây`,`${p} min ${g} s`,`${p} 分 ${g} 秒`])};
+const cau3=A=>A.filter(Boolean).join(L([". ",". ","。"]))+L([".",".","。"]);
+const nhan=id=>HS.nhan[id]||null;
+/* bộ máy ghi số kiểu Việt (10,2 và 1.017); tiếng Anh và Trung thì đổi lại (10.2 và 1,017) */
+const so3=s=>lang==="vi"?s:s.replace(/(\d)[.](\d{3})(?!\d)/g,"$1,$2").replace(/(\d),(\d{1,2})(?!\d)/g,"$1.$2");
+const datO=(i,v)=>{const o=mi(i);if(o&&v!=null&&o.value!==v){o.value=v;o.dispatchEvent(new M.Event("change",{bubbles:true}))}};
+const nghe=ma=>{const b=M.document.createElement("button");b.type="button";b.dataset.nghe3=ma;M.document.body.append(b);b.click();setTimeout(()=>b.remove(),60000)};
+
+/* ---------- trạng thái ---------- */
+let mkSel=new Set(["hk","intl"]),cMk=new Set(["hk","intl"]),curEp=4,curDoan="trao_duyen",curPhim="",curDich="trao_duyen",curXuat="trao_duyen";
+let dang=false,cong="",tt=[],nk=[],ketQua=null,tapPhim=null,lanCuoi=null,nhip=0,dauVet="",daChay=false;
+const NUT_TT={run:"stRun",done:"stDone",gate:"stGate",q:"stWait"};
+const ST=i=>cong==="B"&&i===7?"gate":cong==="A"&&i===3?"gate":(tt[i]||{}).t||"q";
+
+/* ---------- vẽ giao diện ---------- */
+function renderStatic(){
+ document.documentElement.lang=lang;
+ $$("[data-i]").forEach(el=>{const v=T(el.dataset.i);if(v!=="?")el.textContent=v});
+ $$("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+ document.title=lang==="zh"?"翹·兩岸":"Kiều: Two Shores";
+}
+const chon=(o,ds,macDinh)=>{const cu=o.value||macDinh;o.innerHTML=ds.map(([v,n])=>`<option value="${esc(v)}">${esc(L(n))}</option>`).join("");o.value=ds.some(z=>z[0]===cu)?cu:ds[0][0]};
+function renderBrief(){
+ const p=$("#prompt");if(!p.dataset.edited)p.value=L(PROMPT);
+ chon($("#fmt"),FORMATS.map((f,i)=>[String(i),f[0]]),"0");chon($("#style"),STYLES.map((f,i)=>[String(i),f]),"0");
+ const g=$("#giong"),d=$("#phude");if(!g.dataset.edited)g.value="";if(!d.dataset.edited)d.value="";
+ chon(g,VOICES,lang);chon(d,SUBS,lang);
+ $("#mkts").innerHTML=MARKETS.map(([id,n])=>`<button type="button" class="chip" data-m="${id}" aria-pressed="${mkSel.has(id)}">${esc(L(n))}</button>`).join("");
+ $("#goiy").innerHTML=GOIY.map(z=>`<button type="button" class="chip" data-goiy>${esc(L(z))}</button>`).join("");
+}
+function renderAgents(){
+ $("#agents").innerHTML=AGENTS.map(([n,r],i)=>{const s=ST(i),z=tt[i];return `<li class="agent ${s==="gate"?"wait":s}"><span class="n">${i===0?"◎":i}</span><div><b>${esc(n)}</b><small>${esc(z&&z.s?z.s:L(r))}</small></div><span class="st">${esc(T(NUT_TT[s]))}</span></li>`}).join("");
+ const o=$("#log"),cuoi=o.scrollHeight-o.scrollTop-o.clientHeight<40;o.innerHTML=nk.map(l=>`<div><b>${esc(l[0])}</b> · ${esc(l[1])}</div>`).join("");if(cuoi)o.scrollTop=1e6;
+}
+function renderKpis(){
+ const k=$("#kpis"),z=ketQua;k.classList.toggle("on",!!z);if(!z)return;
+ k.innerHTML=[[z.nq==null?"100%":z.nq+"%","k1"],[z.cu,"k2"],[z.tuoi?z.tuoi+"+":L(["Mọi tuổi","All ages","全齡"]),"k3"],[z.tep,"k4"]].map(([v,t])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(T(t))}</span></div>`).join("");
+}
+/* màn chiếu: phim quay sẵn lúc chờ, tranh đang vẽ lúc quay, phim mới lúc xong */
+const vtt=(chu,b)=>{const m=s=>{const h=Math.floor(s/3600),p=Math.floor(s/60)%60,g=(s%60).toFixed(3).padStart(6,"0");return `${String(h).padStart(2,"0")}:${String(p).padStart(2,"0")}:${g}`};return URL.createObjectURL(new Blob(["WEBVTT\n\n"+chu.filter(z=>z[b]).map(z=>`${m(z.a)} --> ${m(z.b)}\n${[].concat(z[b]).join("\n")}\n`).join("\n")],{type:"text/vtt"}))};
+function chieuSan(id,phat){
+ const p=PHIM[id],v=$("#phim");if(!p)return;curPhim=id;ketQua=null;$("#tranhRa").hidden=true;$("#xem").hidden=true;v.hidden=false;
+ const giong=$("#giong").value||lang,b=p[giong]?giong:"vi",z=p[b];
+ v.innerHTML="";v.poster=GOC+(id==="trao_duyen"?"phim/moi/bia/trao_duyen_to.jpg":`phim/khung/${id}_1.jpg`);v.src=KHOPHIM+z.tep;v.onerror=()=>{if(v.src.indexOf(new URL(GOC+z.tep,location.href).href)<0&&!v.dataset.thu){v.dataset.thu=1;v.src=GOC+z.tep}};delete v.dataset.thu;
+ const pd=$("#phude").value||lang;if(pd!=="tat")for(const n of [...new Set([pd,"vi","zh","en"])]){if(!z.chu.some(c=>c[n]))continue;const t=document.createElement("track");t.kind="subtitles";t.srclang=n==="zh"?"zh-Hant":n;t.label=L((SUBS.find(q=>q[0]===n)||[n,[n,n,n]])[1]);t.src=vtt(z.chu,n);t.default=n===pd;v.append(t)}
+ $("#phimT").textContent=cau3([tenHoi(p.hoi)+L([": ",": ","："])+dt(HM.get(id).ten),phut(z.dai),L(["Phim đội đã quay sẵn, giọng ","Filmed earlier by the agents, voice: ","智能體已拍好的成片，配音："])+L(VOICES.find(q=>q[0]===b)[1]).replace(/^T/,"t"),b!==giong?L(["Muốn nghe tiếng khác thì bấm Quay đoạn này, đội quay ngay","For another language, press Film this passage","如需其他語言，請按「拍攝此段」"]):""]);
+ $("#taiPhim").hidden=true;$("#quayLai").hidden=true;$("#quayDoan").hidden=dang;$("#quayDoan").dataset.quay=id;renderKpis();renderTap();
+ if(phat)v.play().catch(()=>{});
+}
+function chieuMoi(){
+ const z=ketQua,v=$("#phim");$("#xem").hidden=true;$("#tranhRa").hidden=z.loai!=="tranh";v.hidden=z.loai==="tranh";
+ if(z.loai==="tranh")$("#tranhRa").innerHTML=z.trang.map((u,i)=>`<img src="${u}" alt="${L(["Trang","Page","頁"])} ${i+1}">`).join("");
+ else{v.innerHTML="";v.onerror=null;if(z.bia)v.poster=z.bia;else v.removeAttribute("poster");v.src=z.url;v.play().catch(()=>{})}
+ $("#phimT").textContent=z.nhan;const a=$("#taiPhim");a.href=z.url;a.download=z.ten;a.hidden=false;$("#quayLai").hidden=false;$("#quayDoan").hidden=true;
+}
+/* cả truyện chia thành N tập */
+function chiaTap(n,tuoi){
+ const ra=[];n=Math.max(1,Math.min(12,n));
+ for(let i=0;i<n;i++){const a=Math.floor(i*20/n)+1,b=Math.floor((i+1)*20/n),C=NOIBAT.filter(id=>PHIM[id].hoi>=a&&PHIM[id].hoi<=b);
+  const muc=id=>(nhan(id)||[0])[0],hop=tuoi==="12"?C.filter(id=>!muc(id)):C.filter(id=>muc(id)<16);ra.push({id:(hop[0]||C[0]),a,b})}
+ return ra;
+}
+function renderTap(){
+ const o=$("#cacTap");if(!K||!tapPhim){o.innerHTML="";$("#tapH").hidden=true;return}
+ $("#tapH").hidden=false;$("#tapH").textContent=L([`Mùa phim ${tapPhim.length} tập`,`${tapPhim.length}-episode season`,`全季 ${tapPhim.length} 集`]);
+ o.innerHTML=tapPhim.map((z,i)=>`<div class="ep${curPhim===z.id?" dang":""}"><span class="no">${i+1}</span><div><b>${esc(dt(HM.get(z.id).ten))}</b><p>${esc(z.a===z.b?tenHoi(z.a):L([`Hồi ${z.a} tới ${z.b}`,`Chapters ${z.a} to ${z.b}`,`第${z.a}至${z.b}回`]))}${z.moi?" · "+esc(L(["vừa quay","just filmed","剛拍好"])):""}</p></div><div class="acts"><button type="button" class="btn ghost nho" data-xemtap="${z.id}"${PHIM[z.id]?"":" hidden"}>${esc(L(["Xem","Watch","觀看"]))}</button><button type="button" class="btn nho" data-quaytap="${i}"${dang?" disabled":""}>${esc(L(["Quay tập này","Film it","拍攝"]))}</button></div></div>`).join("");
+}
+const choMay=()=>`<div class="card empty"><p>${esc(T(loiMay?"mayLoi":"mayMo"))}</p></div>`;
+const VAIP={vuong_ong:"Cha Kiều, viên ngoại họ Vương",vuong_ba:"Mẹ Kiều",chung_cong:"Viên lại già có lòng, giúp chạy án",ma_kieu:"Người bạn ở lầu xanh, đứng ra bảo lãnh cho Kiều",thuc_ong:"Cha Thúc Sinh, nhà buôn nghiêm khắc",quan_phu:"Quan xử kiện, quý tài thơ của Kiều",khuyen:"Gia nhân của Hoạn Thư",ung:"Gia nhân của Hoạn Thư",hoan_ba:"Mẹ Hoạn Thư",quan_gia:"Người quản gia già thương Kiều",bac_ba:"Người chủ nhà dọa ép Kiều",bac_hanh:"Cháu Bạc Bà, thề rồi trở mặt",ho_ton_hien:"Quan tổng đốc, lừa Từ Hải ra hàng"};
+function renderBible(){
+ if(!K){$("#chars").innerHTML=choMay();$("#epList").innerHTML="";$("#setNotes").innerHTML="";return}
+ $("#chars").innerHTML=Object.keys(DC.TEN).map(id=>{const c=KIEU_THE.find(z=>z.id===id),kh=!c&&M.KIEU_TD.khoa[id],doan=J.hoi.filter(h=>h.nv.some(z=>z[0]===id)).length;
+  const khoa=c?dt(`Khóa: ${c.vi.toc}. ${c.vi.phuc_trang[c.vi.phuc_trang.length>2?1:0]}.`).replace(/^(Khóa|Locked|鎖定)[:：]\s*/,""):kh?L(kh):"",mau=c?c.mau.map(m=>m[2]):kh?kh[3]:[];
+  const co=!!M.document.querySelector(`[data-nghe3^="vai:${id}:"]`);
+  return `<div class="card ch"><img src="${GOC}tranh/${id}.webp" alt="${esc(tenNv(id))}" loading="lazy"><div><h4>${esc(tenNv(id))}</h4><div class="r">${esc(dt(c?c.vai:VAIP[id]))} · ${esc(L([`${doan} đoạn`,`${doan} passages`,`${doan} 段`]))}</div><div class="lock"><b>${esc(T("lockL"))}:</b> ${esc(khoa)}</div><div class="mau" aria-hidden="true">${mau.map(m=>`<i style="background:${m}"></i>`).join("")}</div>${co?`<div class="nghes">${VOICES.map(z=>[z[0],L(["Nghe","Listen","聆聽"])+" "+({vi:"VI",zh:"中",en:"EN"})[z[0]]]).filter(z=>M.document.querySelector(`[data-nghe3="vai:${id}:${z[0]}"]`)).map(z=>`<button type="button" class="nghe" data-nghe="vai:${id}:${z[0]}">▸ ${esc(z[1])}</button>`).join("")}</div>`:""}</div></div>`}).join("");
+ $("#epList").innerHTML=Array.from({length:20},(_,i)=>{const H=J.hoi.filter(h=>h.hoi===i+1),c=HM.get(DC.CHINH[i+1]),t=Math.max(...H.map(h=>(nhan(h.id)||[0])[0])),s=t>=16?3:t?2:1;
+  return `<div class="ep"><span class="no">${i+1}</span><div><b>${esc(dt(c.ten))}</b><p>${H.map(h=>`<a href="#studio" data-quay="${h.id}">${esc(dt(h.ten))}</a>`).join(" · ")}</p></div><span class="sev s${s}" title="${t?t+"+":esc(L(["Mọi tuổi","All ages","全齡"]))}" aria-label="${s}/3"><i></i><i></i><i></i></span></div>`}).join("");
+ $("#setNotes").innerHTML=[...M.document.querySelectorAll("#bb_boid tr")].map(r=>`<li><b>${esc(r.querySelector("th").textContent)}</b>: ${esc(r.querySelector("td").textContent)}</li>`).join("");
+}
+function renderBoard(){
+ $("#epTabs").innerHTML=Array.from({length:20},(_,i)=>`<button data-ep="${i+1}" aria-pressed="${curEp===i+1}" title="${esc(tenHoi(i+1))}">${i+1}</button>`).join("");
+ if(!K){$("#frames").innerHTML=choMay();return}
+ const H=J.hoi.filter(h=>h.hoi===curEp);if(!H.some(h=>h.id===curDoan))curDoan=DC.CHINH[curEp]||H[0].id;
+ const h=HM.get(curDoan),c=DC.banMau(h,"vi"),C=DC.bangCanh(c),n=nhan(h.id),dn=id=>(K.theLoai.nhatQuan(id)||{diem:null}).diem;
+ const LYD={"mở cảnh, máy lia chậm":["opening, slow pan","開場，緩慢橫移"],"lùi máy về toàn cảnh":["pull back to wide","拉回全景"]};
+ $("#frames").innerHTML=`<div class="chips doan">${H.map(z=>`<button type="button" class="chip" data-doan="${z.id}" aria-pressed="${z.id===curDoan}">${esc(dt(z.ten))}</button>`).join("")}</div>
+ <div class="tomt"><p>${esc(L([`${tenHoi(h.hoi)}: ${C.length} khung, ${c.cau.length} cặp câu, dài ${Math.round(c.dai)} giây.`,`${tenHoi(h.hoi)}: ${C.length} frames, ${c.cau.length} couplets, ${Math.round(c.dai)} seconds.`,`${tenHoi(h.hoi)}：${C.length} 格，${c.cau.length} 聯，${Math.round(c.dai)} 秒。`]))} ${esc(c.nguoi.map(tenNv).join(L([", ",", ","、"])))}${L([".",".","。"])}${n?` <span class="tag or">${n[0]}+</span>`:""}</p><button class="btn" type="button" data-quay="${h.id}">${esc(T("quayDoan"))}</button></div>
+ <div class="frames">${C.map(z=>{const D=(z.ai?[z.ai]:c.nguoi).map(dn).filter(v=>v!=null),v=D.length?Math.min(...D)/100:null,co=L(DC.COTEN[z.co])+(z.den!==z.co?" → "+L(DC.COTEN[z.den]).toLowerCase():"");
+  return `<article class="fr"><div class="pic"><img src="${GOC}phim/khung/${h.id}_${z.so}.jpg" alt="${esc(co)}" loading="lazy"></div><div class="meta"><div class="shot"><span>${h.hoi}.${z.so} · ${esc(co)} · ${esc(z.ai?(lang==="vi"?z.vi:tenNv(z.ai)):lang==="vi"?z.vi:(LYD[z.vi]||[dt(z.vi),dt(z.vi)])[LI[lang]-1])}</span><span class="score${v!=null&&v<.8?" low":""}">${v==null?esc(T("noChar")):v.toFixed(2)}</span></div><p>${esc(lang==="vi"?z.chu.vi.join(" "):lang==="en"?z.chu.en:z.chu.zh)}</p></div></article>`}).join("")}</div>`;
+}
+const nhomHoi=(o,cu)=>{o.innerHTML=Array.from({length:20},(_,i)=>`<optgroup label="${esc(tenHoi(i+1))}">${J.hoi.filter(h=>h.hoi===i+1).map(h=>`<option value="${h.id}">${esc(dt(h.ten))}</option>`).join("")}</optgroup>`).join("");o.value=cu};
+function renderTrans(){
+ if(!K){$("#trList").innerHTML=choMay();$("#terms").innerHTML="";return}
+ nhomHoi($("#chonDich"),curDich);const h=HM.get(curDich),V=J.truyen,PT=M.KIEU_PT||{};
+ $("#trList").innerHTML=h.cap.map(c=>{const A=HS.dienCo.filter(z=>z[0]===c[0]||z[0]===c[0]+1),ng=b=>DC.coTieng(h,b)?`<button type="button" class="nghe" data-nghe="cau:${h.id}:${c[0]}:${b}">▸ ${esc(L(["Nghe","Listen","聆聽"]))}</button>`:"";
+  return `<div class="tline"><div><div class="lab">${esc(T("lVi"))} · ${esc(L([`câu ${c[0]}`,`verse ${c[0]}`,`第${c[0]}句`]))} · ${esc(tenNv(c[1]))}</div><div class="vi" lang="vi">${esc(V[c[0]-1])}<br>${esc(V[c[0]])}</div>${ng("vi")}</div><div><div class="lab">${esc(T("lEn"))}</div><div class="en" lang="en">${esc(c[8])}</div>${ng("en")}</div><div><div class="lab">${esc(T("lZh"))} · <span class="tag ${c[10]?"pd":"or"}">${esc(c[10]?L([`nguyên văn hồi ${c[10]}`,`quoted, chapter ${c[10]}`,`原文 第${c[10]}回`]):L(["dịch mới","new translation","新譯"]))}</span></div><div class="zh" lang="zh-Hant">${esc(c[9])}</div>${ng("zh")}</div>${A.length||PT[c[0]]?`<div class="ann">${A.map(z=>`<p><b>${esc(z[1])} ${esc(z[2])}</b>. ${esc(L([z[3],z[4],z[5]]))}</p>`).join("")}${PT[c[0]]?`<p lang="pt"><b>Português</b>. ${esc(PT[c[0]])}</p>`:""}</div>`:""}</div>`}).join("");
+ $("#terms").innerHTML=HS.thuatNgu.map(t=>`<span class="term">${esc(t[0])}<b>${esc(t[1])}</b>${esc(t[2])}</span>`).join("");
+}
+function renderComp(){
+ $("#cMkt").innerHTML=MARKETS.map(([id,n])=>`<button type="button" class="chip" data-c="${id}" aria-pressed="${cMk.has(id)}">${esc(L(n))}</button>`).join("");
+ if(!K){$("#cSum").innerHTML="";$("#cTab tbody").innerHTML=`<tr><td colspan="4">${esc(T(loiMay?"mayLoi":"mayMo"))}</td></tr>`;$("#cRule").textContent="";$("#cLuat").innerHTML="";return}
+ const a12=$("#cAge").value==="12",R=J.hoi.filter(h=>nhan(h.id)).sort((a,b)=>a.hoi-b.hoi),n16=R.filter(h=>nhan(h.id)[0]>=16).length,TT=MARKETS.filter(z=>cMk.has(z[0])).map(z=>[L(z[1]),HS.thiTruong[z[2]]]);
+ $("#cSum").innerHTML=`<div class="h"><b>${n16}</b><span>${esc(T("sumH"))}</span></div><div class="m"><b>${R.length-n16}</b><span>${esc(T("sumM"))}</span></div><div class="l"><b>${J.hoi.length-R.length}</b><span>${esc(T("sumL"))}</span></div>`;
+ const lab=k=>$(`#cTab th[data-i=${k}]`).textContent;
+ $("#cTab tbody").innerHTML=R.map(h=>{const n=nhan(h.id),v=n[0]>=16?3:2;return `<tr><td data-l="${esc(lab("thEp"))}">${esc(tenHoi(h.hoi))} · ${esc(dt(h.ten))}</td><td data-l="${esc(lab("thIssue"))}">${esc(dt(n[1]))}</td><td data-l="${esc(lab("thSev"))}"><span class="sev s${v}" aria-label="${v}/3"><i></i><i></i><i></i></span> <b>${n[0]}+</b>${TT.map(z=>`<br><small>${esc(z[0])}: ${esc(dt(z[1].nhan[n[0]]))}</small>`).join("")}</td><td data-l="${esc(lab("thFix"))}">${esc(dt(a12?n[3]:n[2]))}</td></tr>`}).join("");
+ $("#cRule").textContent=T("ruleT2");
+ $("#cLuat").innerHTML=TT.map(([ten,z])=>`<li><b>${esc(ten)}</b>: ${esc(dt(z.can))}${z.nguon?` <a href="${esc(z.nguon[1])}" target="_blank" rel="noopener">${esc(dt(z.nguon[0]))}</a>`:""}</li>`).join("")+[...M.document.querySelectorAll("#kd_vhb tr")].map(r=>`<li><b>${esc(r.querySelector("th").textContent)}</b>: ${esc(r.querySelector("td").textContent)}</li>`).join("");
+}
+function renderRights(){
+ const arrow=`<div class="arr" aria-hidden="true"><svg width="28" height="14" viewBox="0 0 28 14"><path d="M1 7h25M20 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>`;
+ $("#lineage").innerHTML=LINEAGE.map(n=>`<div class="lnode${n.new?" new":""}"><div class="zh">${esc(n.z)}</div><b>${esc(L(n.n))}</b><span>${esc(L(n.s))}</span></div>`).join(arrow);
+ if(!K){$("#rTab tbody").innerHTML=`<tr><td colspan="3">${esc(T(loiMay?"mayLoi":"mayMo"))}</td></tr>`;$("#rTom").textContent="";return}
+ $("#rTom").textContent=mi("bq_tom").textContent;const lab=k=>$(`#rTab th[data-i=${k}]`).textContent;
+ $("#rTab tbody").innerHTML=HS.banQuyen.map(r=>`<tr><td data-l="${esc(lab("thAsset"))}">${esc(r[0]==="Phông chữ"?L(["Phông chữ trong phim","Typefaces in the films","影片字體"]):dt(r[0]))}</td><td data-l="${esc(lab("thSrc"))}">${esc(dt(r[1]))}${r[3]?`<br><small>${esc(dt(r[3]))}</small>`:""}</td><td data-l="${esc(lab("thTag"))}"><span class="tag ${TAGN[r[2]][0]}">${esc(L(TAGN[r[2]][1]))}</span></td></tr>`).join("");
+}
+function renderExport(){
+ if(!K){$("#exps").innerHTML=choMay();return}
+ nhomHoi($("#chonXuat"),curXuat);
+ $("#exps").innerHTML=[...M.document.querySelectorAll("#xh_ds .the")].map(e=>`<div class="card exp"><span class="ft">${esc(e.querySelector("small").textContent)}</span><h4>${esc(e.querySelector("h3").textContent)}</h4><p>${esc(e.querySelector("p").textContent)}</p><button class="btn ghost" type="button" data-x="${e.querySelector("button").dataset.xuat}">${esc(T("exBtn"))}</button></div>`).join("");
+}
+function renderAll(){
+ if(K&&K.ngu()!==lang)M.KIEU_GIAO_DIEN.doiNgu(lang);
+ renderStatic();renderBrief();renderAgents();renderKpis();renderBible();renderBoard();renderTrans();renderComp();renderRights();renderExport();renderTap();
+ $("#mayBao").hidden=!!K;$("#mayBao").textContent=T(loiMay?"mayLoi":"mayMo");
+ $("#runBtn").disabled=dang||!K;$("#runBtn span").textContent=T(dang?"running":daChay?"again":"run");
+ if(K&&!dang&&!ketQua&&curPhim)chieuSan(curPhim);
+ if(cong)datCong(cong);
+}
+
+/* ---------- chạy đội agent thật ---------- */
+const them=(ai,s)=>{nk.push([ai,s]);renderAgents()};
+function datCong(c,chu){
+ cong=c;const g=$("#gate");g.classList.toggle("on",!!c);if(!c){datCong.daCuon=false;renderAgents();return}
+ $("#gateDs").innerHTML="";
+ if(c==="A"){const {c:canh,h,b}=K.dangDuyet;$("#gateMsg").textContent=T("gateA")+" "+cau3([tenHoi(h.hoi)+L([", ",", ","："])+dt(h.ten),phut(canh.dai),L(["Giọng ","Voice: ","配音："])+L(VOICES.find(q=>q[0]===b)[1]).replace(/^T/,"t"),canh.nguoi.map(tenNv).join(L([", ",", ","、"]))]);$("#gateDs").innerHTML=canh.chu.map(z=>`<li>${esc([].concat(z[lang]||z.vi).join(" "))} <small>${esc(tenNv(z.ai))}</small></li>`).join("")}
+ else $("#gateMsg").textContent=chu||datCong.B||T("gateB");
+ if(c==="B"&&chu)datCong.B=chu;renderAgents();
+ if(c==="B"&&chu){const m=$("#manchieu"),r=m.getBoundingClientRect();if(r.top<60||g.getBoundingClientRect().bottom>innerHeight)scrollTo({top:r.top+scrollY-76,behavior:"smooth"})}else if(c==="A"&&!datCong.daCuon){const r=g.getBoundingClientRect();if(r.bottom>innerHeight||r.top<70)g.scrollIntoView({behavior:"smooth",block:"center"})}datCong.daCuon=c==="A";
+}
+/* cứ ba phần mười giây soi bộ máy một lần, chép đúng những gì nó đang làm ra màn hình */
+function soi(){
+ const T1=[...M.document.querySelectorAll("#ag_ds li")].map(l=>({t:{lam:"run",ok:"done",nhe:"done",sua:"done",loi:"done",thu:"run"}[l.dataset.t]||"q",s:so3(l.querySelector("p").textContent)}));
+ const N1=[...mi("goc_nk").children].map(l=>[l.children[0].textContent,so3(l.children[1].textContent)]);
+ const o=mi("duyet"),cho=!o.hidden&&o.children.length>0,v=JSON.stringify([T1,N1.length,cho]);
+ if(v!==dauVet){dauVet=v;tt=T1;nk=[...soi.dau,...N1];renderAgents();if(cho&&cong!=="A")datCong("A");else if(!cho&&cong==="A")datCong("")}
+ const x=mi("goc_x"),y=$("#xem"),t=mi("goc_tien").textContent,p=parseFloat(mi("goc_thanh").style.width)||0,ve=mi("goc_man").classList.contains("cat");
+ $("#tien").hidden=!ve;$("#tien i").style.width=p+"%";$("#tien span").textContent=t||mi("log").textContent;
+ if(ve){if(y.hidden){y.hidden=false;$("#phim").pause();$("#phim").hidden=true;$("#tranhRa").hidden=true}if(x.width&&x.height){const w=Math.min(960,x.width),h=Math.round(w*x.height/x.width);if(y.width!==w||y.height!==h){y.width=w;y.height=h}try{y.getContext("2d").drawImage(x,0,0,w,h)}catch(e){}}}
+ $("#phimT").textContent=ve?"":mi("log").textContent;
+}
+async function quay(cau,{thang=false,dau=[]}={}){
+ if(dang)return;if(!await moMay())return toast(T("mayLoi"));
+ dang=true;daChay=true;ketQua=null;tt=[];nk=[];soi.dau=dau;dauVet="";cong="";datCong("");renderKpis();lanCuoi={cau,thang,dau};
+ $("#phim").pause();$("#taiPhim").hidden=$("#quayLai").hidden=$("#quayDoan").hidden=true;$("#dung").hidden=false;$("#runBtn").disabled=true;$("#runBtn span").textContent=T("running");renderTap();
+ const F=FORMATS[+$("#fmt").value||0];datO("goc_khung",F[1]);datO("goc_dodai",F[2]);datO("goc_ban",$("#giong").value);datO("goc_pd",$("#phude").value);mi("goc_duyet").checked=true;
+ if(matchMedia("(max-width:900px)").matches)$("#manchieu").scrollIntoView({behavior:"smooth",block:"start"});
+ const cu=K.phimCuoi;clearInterval(nhip);nhip=setInterval(soi,300);let loi="";
+ try{await M.KIEU_CAT.tuQuay(cau,null,thang)}catch(e){loi=String(e.message||e)}
+ clearInterval(nhip);soi();dang=false;$("#dung").hidden=true;$("#tien").hidden=true;$("#runBtn").disabled=false;$("#runBtn span").textContent=T("again");
+ const p=K.phimCuoi;if(!p||p===cu||!p.canh){cong="";datCong("");$("#phimT").textContent=loi||mi("log").textContent||T("daDung");$("#xem").hidden=true;$("#phim").hidden=false;$("#quayLai").hidden=false;renderTap();return}
+ const h=p.canh.hoi,c=p.canh,loai=F2(p),nq=c.nguoi.map(i=>(K.theLoai.nhatQuan(i)||{}).diem).filter(v=>v!=null),n=nhan(h.id);
+ ketQua={loai,url:URL.createObjectURL(p.blob),ten:p.ten,bia:loai==="am"?mi("goc_kqv").poster:"",trang:loai==="tranh"?[...mi("goc_tranh").querySelectorAll("img")].map(i=>i.src):[],nhan:mi("goc_kqt").textContent,nq:nq.length?Math.round(nq.reduce((a,b)=>a+b,0)/nq.length):null,cu:DC.bangCanh(c).length,tuoi:n?n[0]:0,tep:HS.banQuyen.length,id:h.id};
+ curPhim=h.id;curEp=h.hoi;curDoan=curDich=curXuat=h.id;if(tapPhim){const z=tapPhim.find(z=>z.id===h.id);if(z)z.moi=1}
+ chieuMoi();renderBoard();renderTrans();renderExport();renderTap();
+ const cho=MARKETS.filter(z=>mkSel.has(z[0])).map(z=>`${L(z[1])} ${dt(HS.thiTruong[z[2]].nhan[n?n[0]:0])}`).join(L([", ",", ","、"])),non=$("#age").value==="12"&&n&&n[0]>12;
+ datCong("B",T("gateB")+" "+cau3([n?`${n[0]}+, ${dt(n[1])}`:L(["Đoạn này mọi tuổi xem được","Suitable for all ages","適合所有年齡"]),cho,n?(non?L(["Bạn chọn bản 12+, đề xuất: ","You chose the 12+ cut; suggested change: ","你選擇了 12+ 版，建議："]):"")+dt(non?n[3]:n[2]):""]));
+}
+const F2=p=>/\.zip$|\.png$/i.test(p.ten)?"tranh":/\.(m4a|wav)$/i.test(p.ten)?"am":"phim";
+/* đọc câu lệnh: xin cả loạt tập thì chia truyện, xin một đoạn thì quay đúng đoạn ấy */
+async function nhanLenh(){
+ const cau=$("#prompt").value.trim();if(!cau)return $("#prompt").focus();if(!await moMay())return toast(T("mayLoi"));
+ const m=cau.match(/(\d{1,2})\s*[- ]?\s*(tập|tap\b|episodes?|eps?\b|集)/i),q=DC.tim(cau),loat=m||/mini.?series|cả truyện|toàn truyện|whole (story|tale)|season|全劇|全剧|整部/i.test(cau)||q.la&&/kiều|kieu|翹|翘/i.test(cau)&&!/[?？]/.test(cau);
+ if(!loat){tapPhim=null;renderTap();return quay(cau)}
+ if(m)$("#eps").value=Math.max(1,Math.min(12,+m[1]));
+ const n=Math.max(1,Math.min(12,+$("#eps").value||6)),tuoi=$("#age").value,dau=[];tapPhim=chiaTap(n,tuoi);
+ dang=true;ketQua=null;nk=[];tt=[{t:"run",s:T("docLenh")}];datCong("");renderKpis();$("#runBtn").disabled=true;$("#runBtn span").textContent=T("running");let kh=null;
+ try{kh=await K.truongDoan(cau,(a,s)=>dau.push([K.tenAi?K.tenAi(a):a,so3(K.dich?K.dich(s,a):dt(s))]))}catch(e){}
+ dang=false;const h=kh&&!kh.la&&kh.hoi;let k=0;
+ if(h&&!(tuoi==="12"&&nhan(h.id))){k=tapPhim.findIndex(z=>h.hoi>=z.a&&h.hoi<=z.b);tapPhim[k].id=h.id}
+ dau.push(["Showrunner",L([`Câu lệnh xin cả loạt ${n} tập. Chia 20 hồi thành ${n} phần, quay trước tập ${k+1}, các tập khác bấm Quay tập này.`,`The brief asks for a ${n}-episode season. Twenty chapters are split into ${n} parts; episode ${k+1} is filmed first, the others on demand.`,`指令要求 ${n} 集。二十回分為 ${n} 部分，先拍第 ${k+1} 集，其餘可逐集拍攝。`])],["Lore Keeper",tapPhim.map((z,i)=>`${i+1}. ${dt(HM.get(z.id).ten)}`).join("; ")+"."]);
+ return h&&tapPhim[k].id===h.id?quay(cau,{dau}):quay(HM.get(tapPhim[0].id).ten,{thang:true,dau});
+}
+$("#brief").addEventListener("submit",e=>{e.preventDefault();nhanLenh()});
+$("#approve").addEventListener("click",()=>{
+ if(cong==="A"){const b=mi("duyet").querySelector("[data-d=ok]");datCong("");if(b)b.click()}
+ else if(cong==="B"){datCong("");tt=AGENTS.map((_,i)=>({...(tt[i]||{}),t:"done"}));them("Production Packager",T("doneLog"));renderKpis();toast(T("doneLog"))}
+});
+$("#revise").addEventListener("click",()=>{
+ if(cong==="A"){const b=mi("duyet").querySelector("[data-d=khac]");datCong("");if(b)b.click()}
+ else if(cong==="B"&&lanCuoi){datCong("");quay(lanCuoi.cau,lanCuoi)}
+});
+const dungLai=()=>{if(!dang)return;if(cong==="A"){const b=mi("duyet").querySelector("[data-d=thoi]");if(b)b.click()}else mi("goc_dung").click()};
+$("#dung").addEventListener("click",dungLai);
+$("#quayLai").addEventListener("click",()=>{if(lanCuoi)quay(lanCuoi.cau,lanCuoi)});
+$("#resetBtn").addEventListener("click",()=>{dungLai();tt=[];nk=[];cong="";datCong("");ketQua=null;tapPhim=null;daChay=false;for(const i of ["#prompt","#giong","#phude"])delete $(i).dataset.edited;$("#eps").value=6;$("#fmt").value="0";curPhim="trao_duyen";$("#xem").hidden=true;$("#tranhRa").hidden=true;renderAll()});
+$("#prompt").addEventListener("input",e=>e.target.dataset.edited=1);
+for(const i of ["#giong","#phude"])$(i).addEventListener("change",e=>{e.target.dataset.edited=1;if(K&&!dang&&!ketQua)chieuSan(curPhim)});
+$("#goiy").addEventListener("click",e=>{const b=e.target.closest("[data-goiy]");if(!b)return;const p=$("#prompt");p.value=b.textContent;p.dataset.edited=1;p.focus()});
+$("#mkts").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;mkSel.has(m)?mkSel.delete(m):mkSel.add(m);b.setAttribute("aria-pressed",mkSel.has(m));cMk=new Set(mkSel);renderComp()});
+$("#cMkt").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;const m=b.dataset.c;cMk.has(m)?cMk.delete(m):cMk.add(m);renderComp()});
+$("#cAge").addEventListener("change",renderComp);
+$("#epTabs").addEventListener("click",e=>{const b=e.target.closest("[data-ep]");if(!b)return;curEp=+b.dataset.ep;renderBoard()});
+$("#frames").addEventListener("click",e=>{const b=e.target.closest("[data-doan]");if(!b)return;curDoan=b.dataset.doan;renderBoard()});
+$("#chonDich").addEventListener("change",e=>{curDich=e.target.value;renderTrans()});
+$("#chonXuat").addEventListener("change",e=>{curXuat=e.target.value});
+$("#annToggle").addEventListener("change",e=>$("#trList").classList.toggle("showAnn",e.target.checked));
+$("#cacTap").addEventListener("click",e=>{const x=e.target.closest("[data-xemtap]"),q=e.target.closest("[data-quaytap]");if(x&&!dang){datCong("");chieuSan(x.dataset.xemtap,true)}if(q&&!dang){quay(HM.get(tapPhim[+q.dataset.quaytap].id).ten,{thang:true})}});
+/* quay một đoạn từ bất cứ mục nào, và nghe giọng */
+document.addEventListener("click",e=>{
+ const q=e.target.closest("[data-quay]");if(q){e.preventDefault();if(dang)return toast(T("running"));const h=HM.get(q.dataset.quay);if(!h)return;const p=$("#prompt");p.value=dt(h.ten);p.dataset.edited=1;tapPhim=null;location.hash="studio";quay(h.ten,{thang:true});return}
+ const n=e.target.closest("[data-nghe]");if(n&&K)nghe(n.dataset.nghe);
+});
+/* tải hồ sơ */
+const taiVe=(ten,b)=>{const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=ten;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+const datXuat=()=>{mi("xh_chon").value=curXuat;const o=mi("xh_ban");if(o)o.value=$("#giong").value||"vi"};
+$("#exps").addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(!b||!K)return;datXuat();const F=K.xuat.chuan(K.xuat.TEP[b.dataset.x][5](K.xuat.goi()));if(F.length===1)taiVe(F[0][0],new Blob([F[0][1]]));else taiVe(F[0][0].replace(/_vi\.srt|\.csv/,"")+".zip",K.xuat.zip(F));toast(F.map(z=>z[0]).join(", "))});
+$("#taiHet").addEventListener("click",async e=>{if(!K)return;const b=e.currentTarget;b.disabled=true;datXuat();try{const L1=await K.xuat.caBo();toast(L([`Đã gói ${L1.length} tệp`,`Packed ${L1.length} files`,`已打包 ${L1.length} 個檔案`]))}catch(x){toast(String(x.message||x))}b.disabled=false});
+$$("[data-lang]").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.lang;try{localStorage.setItem("kieu-lang",lang)}catch(e){}renderAll()}));
+/* bìa hiện xong mới nạp bộ máy, để bìa mở nhanh; bấm vào studio thì nạp ngay */
+addEventListener("load",()=>setTimeout(moMay,location.hash.length>1?0:1200));$("#enterBtn").addEventListener("click",moMay);
+
+/* ---------- routing: cover <-> studio ---------- */
+const VIEWS=["studio","bible","storyboard","translation","compliance","rights","export"];
+const cover=$("#cover");let coverTimer=0;
+function hideCover(instant){
+ clearTimeout(coverTimer);
+ if(instant){cover.classList.add("gone","off");cover.style.display="none";return}
+ cover.classList.add("gone");coverTimer=setTimeout(()=>{cover.classList.add("off");cover.style.display="none"},1150);
+}
+function showCover(){
+ {const hg=$(".hanger");if(hg&&hg.classList.contains("closing")){hg.classList.remove("closing");[hg.querySelector(".sheet"),...hg.querySelectorAll(".rod,.tassel")].forEach(el=>{el.style.animation="none";void el.offsetWidth;el.style.animation=""})}}
+ clearTimeout(coverTimer);cover.style.display="";cover.classList.remove("off");
+ void cover.offsetWidth;cover.classList.remove("gone");startPetals();
+}
+function route(first){
+ const h=location.hash.slice(1);
+ if(VIEWS.includes(h)){
+  $("#appTop").hidden=false;$("#app").hidden=false;
+  $$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+h));
+  $$("nav.tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(cover.style.display!=="none")hideCover(first===true);
+  window.scrollTo(0,0);
+ }else showCover();
+}
+$("#enterBtn").addEventListener("click",()=>{const hg=$(".hanger");if(still||hg.classList.contains("closing")){location.hash="studio";return}hg.classList.add("closing");setTimeout(()=>{location.hash="studio"},950)});
+$("#toCover").addEventListener("click",()=>{history.pushState(null,"",location.pathname+location.search);route()});
+$("#toStudio").addEventListener("click",()=>{location.hash="studio"});
+addEventListener("hashchange",()=>route());
+
+/* ---------- cover animation: WebGL sways painted layers by hand-made masks; birds and petals drawn as vectors ---------- */
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const art=$("#art"),glc=$("#gl");
+const IMGS={bg:"assets/bg.jpg",bgm:"assets/bgmask.png",roof:"assets/roof.jpg",roofm:"assets/roofmask.png",lotus:"assets/lotus.jpg",tits:"assets/tits.png",lan:"assets/lantern.jpg",lanm:"assets/lanternmask.png"};
+const IM={};
+let gl=null,prog=null,tex={},uni={},GW=0,GH=0,TT=0;
+const measureTitle=()=>{const t=$(".title");if(t)TT=t.getBoundingClientRect().top-(parseFloat(getComputedStyle(t).transform.split(",")[5])||0)};
+const VS="attribute vec2 a;uniform vec4 r;uniform vec2 res;varying vec2 v;void main(){v=a;vec2 p=(r.xy+a*r.zw)/res;gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);}";
+const FS=`precision mediump float;varying vec2 v;uniform sampler2D tx;uniform sampler2D mk;uniform float t;uniform float md;uniform float amp;uniform vec4 cr;
+void main(){vec2 uv=cr.xy+v*cr.zw;vec2 d=vec2(0.);
+ float w1=sin(t*.72+uv.y*5.+uv.x*2.6)*.55+sin(t*1.53+uv.x*9.+uv.y*3.)*.3+sin(t*.31+uv.x*4.)*.3;
+ float w2=sin(t*1.05+uv.x*6.3+uv.y*2.);
+ if(md<.5){vec4 m=texture2D(mk,uv);d=vec2(w1,w2*.45)*amp*m.r;d.x+=m.g*.0017*sin(uv.y*150.-t*1.4);}
+ else if(md<1.5){float h=1.-uv.y;d.x=.016*h*h*sin(t*1.1+uv.x*7.5)+.005*h*sin(t*2.1+uv.x*16.);d.y=.003*h*sin(t*1.4+uv.x*5.);d.x+=smoothstep(.55,1.,uv.y)*.0035*sin(uv.y*80.-t*1.7);}
+ else if(md<2.5){d.y=amp*uv.x*(sin(t*1.2+uv.x*3.)*.8+sin(t*2.6+uv.x*7.)*.2);d.x=amp*.35*uv.x*sin(t*.9+uv.y*4.);}
+ else{vec4 m=texture2D(mk,uv);d=vec2(w1,w2*.5)*amp*m.r;
+  float a=.05*sin(t*1.2)+.015*sin(t*2.7);vec2 p=vec2(.437,.62);vec2 q=(uv-p)*vec2(.93,1.);
+  vec2 qr=vec2(q.x*cos(a)-q.y*sin(a),q.x*sin(a)+q.y*cos(a));d+=m.g*((qr/vec2(.93,1.)+p)-uv);}
+ vec4 c=texture2D(tx,clamp(uv+d,.002,.998));
+ if(md>.5&&(md<1.5||md>2.5)){c.rgb=mix(c.rgb,vec3(1.),smoothstep(.9,.975,min(c.r,min(c.g,c.b))));}
+ if(md>1.5&&md<2.5){gl_FragColor=c;}else if(md>2.5){gl_FragColor=mix(vec4(1.),c,.97);}else if(md>.5){gl_FragColor=mix(vec4(1.),c,.95);}else{gl_FragColor=c;}}`;
+function sh(type,src){const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);return o}
+function mkTex(img,alpha){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const f=alpha?gl.RGBA:gl.RGB;gl.texImage2D(gl.TEXTURE_2D,0,f,f,gl.UNSIGNED_BYTE,img);return t}
+function initGL(){
+ try{gl=glc.getContext("webgl",{alpha:false,antialias:false,premultipliedAlpha:false,powerPreference:"low-power"})}catch(e){gl=null}
+ if(!gl)return;
+ prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
+ if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){gl=null;return}
+ gl.useProgram(prog);
+ const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+ const al=gl.getAttribLocation(prog,"a");gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+ ["r","res","t","md","cr","tx","mk","amp"].forEach(n=>uni[n]=gl.getUniformLocation(prog,n));
+ gl.uniform1i(uni.tx,0);gl.uniform1i(uni.mk,1);
+ for(const k in IM)tex[k]=mkTex(IM[k],k==="tits");
+ art.classList.add("gl");
+}
+function glSize(){if(!gl)return;const r=Math.min(devicePixelRatio||1,1.5);GW=glc.clientWidth;GH=glc.clientHeight;glc.width=GW*r|0;glc.height=GH*r|0;gl.viewport(0,0,glc.width,glc.height)}
+/* where each painted layer sits, in CSS pixels */
+function layout(W,H){const m=W<860,L={};
+ const rh=m?H*.6:H,rw=rh*IM.roof.width/IM.roof.height;L.roof=[W-rw*(m?.72:.9),0,rw,rh];
+ const lw=m?W*.96:Math.min(W*.42,640),lh=lw*IM.lotus.height/IM.lotus.width;L.lotus=[m?W-lw:W*.25,H-lh+H*.035,lw,lh];
+ const tw=m?W*.32:Math.min(W*.15,240);L.tits=m?[W/2-tw/2,54,tw,tw]:[W*.41,-H*.03,tw,tw];
+ const tt=Math.max(H*.16,(TT||H*.25)-6),th=Math.min(H*.62,tt*2.6),tl=th*IM.lan.width/IM.lan.height;L.lan=[-tl*.1,tt-th*.86,tl,th];
+ return L}
+function quad(k,mode,r,amp,mask,blend){
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[k]);
+ if(mask){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[mask])}
+ if(blend==="mul"){gl.enable(gl.BLEND);gl.blendFunc(gl.DST_COLOR,gl.ZERO)}else if(blend==="alpha"){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}else gl.disable(gl.BLEND);
+ gl.uniform1f(uni.md,mode);gl.uniform1f(uni.amp,amp);gl.uniform4f(uni.r,...r);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+}
+function glDraw(t){
+ if(!gl||!GW)return;
+ gl.uniform2f(uni.res,GW,GH);gl.uniform1f(uni.t,t);
+ const ia=IM.bg.width/IM.bg.height,sa=GW/GH;
+ gl.uniform4f(uni.cr,...(sa>ia?[0,(1-ia/sa)/2,1,ia/sa]:[(1-sa/ia)/2*1.25,0,sa/ia,1]));
+ quad("bg",0,[0,0,GW,GH],.0075,"bgm");
+ gl.uniform4f(uni.cr,0,0,1,1);
+ const L=layout(GW,GH);
+ if(GW>=860)quad("roof",0,L.roof,.006,"roofm","mul");
+ quad("lotus",1,L.lotus,0,null,"mul");
+ if(GW>=860)quad("lan",3,L.lan,.008,"lanm","mul");
+ if(GW>=860)quad("tits",2,L.tits,.012,null,"alpha");
+}
+
+/* ---------- petals and blossoms: pre-painted sprites ---------- */
+const cv=$("#petals"),cx=cv.getContext("2d");
+const SPR=[["#ffffff","#f3d4dc"],["#ffffff","#e9eef0"],["#fff8fa","#f1c3cf"],["#fffbe8","#f1d27a"]].map(([c1,c2],i)=>{
+ const o=document.createElement("canvas");o.width=o.height=48;const g=o.getContext("2d");g.translate(24,24);
+ const gr=g.createRadialGradient(-3,-4,2,0,0,22);gr.addColorStop(0,c1);gr.addColorStop(.7,c1);gr.addColorStop(1,c2);
+ g.fillStyle=gr;g.globalAlpha=.92;g.beginPath();
+ if(i%2){g.moveTo(0,-20);g.bezierCurveTo(17,-17,18,10,0,20);g.bezierCurveTo(-15,12,-18,-14,0,-20)}else{g.moveTo(0,-19);g.bezierCurveTo(19,-12,14,16,2,19);g.bezierCurveTo(-3,14,-8,17,-12,15);g.bezierCurveTo(-19,4,-14,-16,0,-19)}
+ g.fill();g.globalAlpha=.35;g.strokeStyle=c2;g.lineWidth=1.4;g.stroke();
+ g.globalAlpha=.25;g.fillStyle=c2;g.beginPath();g.ellipse(-2,6,6,4,.4,0,7);g.fill();return o});
+function blossom(petal,edge,dots,n){const o=document.createElement("canvas");o.width=o.height=64;const g=o.getContext("2d");g.translate(32,32);
+ for(let j=0;j<n;j++){g.save();g.rotate(j*6.283/n);const gr=g.createRadialGradient(0,-12,1,0,-12,13);gr.addColorStop(0,petal[0]);gr.addColorStop(.75,petal[1]);gr.addColorStop(1,edge);g.fillStyle=gr;g.globalAlpha=.95;g.beginPath();g.ellipse(0,-12,9.5,12,0,0,7);g.fill();g.globalAlpha=.3;g.strokeStyle=edge;g.lineWidth=1;g.stroke();g.restore()}
+ g.globalAlpha=1;for(let j=0;j<9;j++){const a=j*.7,r=4+((j*7)%4);g.fillStyle=dots[j%2];g.beginPath();g.arc(Math.cos(a)*r,Math.sin(a)*r,1.3,0,7);g.fill()}return o}
+function leafSpr(c1,c2,len){const o=document.createElement("canvas");o.width=24;o.height=64;const g=o.getContext("2d");g.translate(12,32);
+ const gr=g.createLinearGradient(-6,-len,6,len);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.globalAlpha=.9;
+ g.beginPath();g.moveTo(0,-len);g.bezierCurveTo(7,-len*.4,6,len*.5,0,len);g.bezierCurveTo(-5,len*.5,-6,-len*.4,0,-len);g.fill();
+ g.globalAlpha=.35;g.strokeStyle=c2;g.lineWidth=.8;g.beginPath();g.moveTo(0,-len*.85);g.quadraticCurveTo(1.5,0,0,len*.9);g.stroke();return o}
+SPR.push(leafSpr("#b9dd8c","#6fa651",26),leafSpr("#cfe8a6","#8bbd63",22),leafSpr("#a7cf7f","#5f9446",28));
+function willowLeaf(c1,c2){const o=document.createElement("canvas");o.width=24;o.height=64;const g=o.getContext("2d");g.translate(12,32);const gr=g.createLinearGradient(-6,0,6,0);gr.addColorStop(0,c2);gr.addColorStop(.5,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.globalAlpha=.9;g.beginPath();g.moveTo(0,-28);g.bezierCurveTo(7,-14,6,14,0,28);g.bezierCurveTo(-6,14,-7,-14,0,-28);g.fill();g.globalAlpha=.35;g.strokeStyle=c2;g.lineWidth=.8;g.beginPath();g.moveTo(0,-24);g.lineTo(0,24);g.stroke();return o}
+SPR.push(blossom(["#ffffff","#fbfdfc"],"#e3c9d0",["#b8475f","#8f3a4c"],5),blossom(["#fff7d6","#ffe58a"],"#e0b43c",["#c98a12","#a8700c"],4),blossom(["#fff3a8","#ffd84a"],"#d9a520",["#b77a10","#8f5e0a"],5),willowLeaf("#b5d77a","#7fae4f"),willowLeaf("#9fcd6a","#5f8f3a"),willowLeaf("#cfe59a","#8fb85c"));
+let W=0,H=0,P=[],raf=0,last=0,rr=1,t0=performance.now();
+function mk(top){const r=Math.random();return{x:Math.random()*W,y:top?-20:Math.random()*H,s:.26+Math.random()*.34,vy:18+Math.random()*34,vx:8+Math.random()*26,a:Math.random()*6.28,va:(Math.random()-.5)*1.6,ph:Math.random()*6.28,i:r<.28?4+(Math.random()*3|0):r<.5?7+(Math.random()*3|0):Math.random()*4|0}}
+
+/* ---------- birds: hand-drawn in vector so they stay crisp at any size ---------- */
+let B=[],nextCrane=1.5,nextFlock=5,clock=0,craneDir=1;
+function wing(c,f,light,shade,far){
+ c.save();c.translate(0,-4);c.scale(1,Math.max(-.8,Math.min(1,f)));
+ const g=c.createLinearGradient(0,0,-20,-90);g.addColorStop(0,light);g.addColorStop(1,shade);
+ c.fillStyle=g;c.beginPath();c.moveTo(16,0);c.bezierCurveTo(18,-42,4,-74,-24,-90);c.bezierCurveTo(-34,-70,-38,-36,-26,0);c.closePath();c.fill();
+ c.strokeStyle="rgba(90,80,70,.25)";c.lineWidth=.8;c.stroke();
+ for(let k=0;k<5;k++){const u=k/4,x=-6-20*u,y=-58-30*u;c.save();c.translate(x,y);c.rotate(-2.05+u*.35);c.fillStyle=far?"#e7e1d4":"#fdfbf6";c.globalAlpha=.92;c.beginPath();c.ellipse(9,0,13,4.6,0,0,7);c.fill();c.globalAlpha=1;c.strokeStyle="rgba(80,70,60,.3)";c.lineWidth=.6;c.stroke();c.restore()}
+ for(let k=0;k<6;k++){const u=k/5,x=-24-9*u,y=-6-42*u;c.save();c.translate(x,y);c.rotate(2.75-u*.5);c.fillStyle=far?"rgba(40,40,44,.75)":"rgba(22,22,26,.9)";c.beginPath();c.ellipse(8,0,12,4.4,0,0,7);c.fill();c.restore()}
+ c.strokeStyle="rgba(90,80,70,.22)";c.lineWidth=.6;for(let k=1;k<4;k++){c.beginPath();c.moveTo(8-8*k,-2);c.quadraticCurveTo(4-10*k,-40,-14-4*k,-70);c.stroke()}
+ c.restore();
+}
+let BA=1;
+function crane(c,f){
+ c.globalAlpha=.16*BA;c.fillStyle="#cfd8cf";c.beginPath();c.ellipse(-6,2,52,20,-.1,0,7);c.fill();c.globalAlpha=BA;
+ c.strokeStyle="#4a3f35";c.lineWidth=2;c.lineCap="round";c.beginPath();c.moveTo(-20,6);c.lineTo(-80,13);c.moveTo(-18,8);c.lineTo(-78,18);c.stroke();
+ c.save();c.translate(7,-3);c.globalAlpha=.9*BA;wing(c,f*.9+.08,"#ece6da","#cfc6b3",true);c.restore();c.globalAlpha=BA;
+ const g=c.createLinearGradient(0,-13,0,13);g.addColorStop(0,"#fdfbf6");g.addColorStop(1,"#e6dece");c.fillStyle=g;c.beginPath();c.ellipse(0,0,36,12.5,-.12,0,7);c.fill();c.strokeStyle="rgba(80,70,60,.3)";c.lineWidth=.8;c.stroke();
+ c.fillStyle="#1d1d1f";c.beginPath();c.moveTo(-26,-6);c.quadraticCurveTo(-44,-10,-54,2);c.quadraticCurveTo(-42,8,-28,6);c.closePath();c.fill();
+ c.strokeStyle="#1b1b1d";c.lineWidth=5;c.beginPath();c.moveTo(27,-5);c.quadraticCurveTo(46,-14,63,-21);c.stroke();
+ c.fillStyle="#1b1b1d";c.beginPath();c.arc(66,-22,4.8,0,7);c.fill();
+ c.fillStyle="#c8283a";c.beginPath();c.arc(67,-25.5,2.5,0,7);c.fill();
+ c.strokeStyle="#b8a27a";c.lineWidth=2.2;c.beginPath();c.moveTo(70,-22);c.lineTo(88,-19);c.stroke();
+ wing(c,f,"#fffdf8","#e6ddcb",false);
+}
+function swallow(c,f){c.globalAlpha=BA;c.strokeStyle="rgba(46,70,68,.62)";c.lineCap="round";c.lineWidth=2.6;const y=-9*f;
+ c.beginPath();c.moveTo(-17,y);c.quadraticCurveTo(-8,-3+y*.2,0,0);c.quadraticCurveTo(8,-3+y*.2,17,y);c.stroke();
+ c.fillStyle="rgba(46,70,68,.7)";c.beginPath();c.ellipse(0,1,3.2,5,0,0,7);c.fill();c.lineWidth=1.4;c.beginPath();c.moveTo(-1,5);c.lineTo(-3,11);c.moveTo(1,5);c.lineTo(3,11);c.stroke()}
+function spawn(dt){
+ clock+=dt;
+ if(clock>nextCrane){craneDir*=-1;const s=W<700?.5:.62+Math.random()*.35;B.push({k:"c",dir:craneDir,x:craneDir>0?-140:W+140,y0:H*(.1+Math.random()*.25),v:W*(.045+Math.random()*.02),s,ph:Math.random()*6,fs:2.1,off:Math.random()*6});nextCrane=clock+10+Math.random()*7}
+ if(clock>nextFlock){const d=Math.random()<.5?1:-1,n=W<700?2+(Math.random()*2|0):3+(Math.random()*3|0),y0=H*(W<700?.04+Math.random()*.06:.12+Math.random()*.3),s=W<700?.85+Math.random()*.3:.55+Math.random()*.45;for(let i=0;i<n;i++)B.push({k:"s",dir:d,x:(d>0?-40:W+40)-d*i*(26+Math.random()*18),y0:y0+(i%2?1:-1)*i*9,v:W*(.08+Math.random()*.02),s:s*(.8+Math.random()*.4),ph:Math.random()*6,fs:9+Math.random()*3,off:Math.random()*6});nextFlock=clock+(W<700?14:8)+Math.random()*6}
+}
+function drawBirds(dt){
+ for(const b of B){b.x+=b.dir*b.v*dt;b.ph+=b.fs*dt;b.off+=dt}
+ B=B.filter(b=>b.x>-260&&b.x<W+260);
+ for(const b of B){const glide=b.k==="c"?.6+.4*Math.sin(b.off*.35):1,f=b.k==="c"?.12+Math.sin(b.ph)*.85*glide:Math.sin(b.ph)*glide,y=b.y0+Math.sin(b.off*.5)*H*.025-(b.k==="c"?Math.sin(b.ph)*2:0);
+  BA=Math.max(0,Math.min(1,(Math.min(b.x,W-b.x)-40)/(W*.12)));if(BA<=0)continue;
+  cx.setTransform(b.dir*b.s*rr,0,0,b.s*rr,b.x*rr,y*rr);if(b.k==="c")crane(cx,f);else swallow(cx,f)}
+ cx.globalAlpha=1;
+}
+
+function size(){measureTitle();rr=Math.min(devicePixelRatio||1,1.25);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*rr|0;cv.height=H*rr|0;glSize();if(still)frame(0,0)}
+function drawPetals(){for(const p of P){const k=.5+.5*Math.abs(Math.sin(p.ph)),c=Math.cos(p.a)*p.s,s=Math.sin(p.a)*p.s;cx.setTransform(c*rr,s*rr,-s*k*rr,c*k*rr,p.x*rr,p.y*rr);const sp=SPR[p.i];cx.drawImage(sp,-sp.width/2,-sp.height/2)}}
+let lvl=0,glLast=-1,fN=0,fSum=0;
+function frame(t,dt){const gap=lvl>=2?1e9:lvl?60:32;if(t-glLast>=gap||t===0){glLast=t;glDraw(t/1000)}
+ cx.setTransform(rr,0,0,rr,0,0);cx.clearRect(0,0,W,H);if(!still)drawBirds(dt);drawPetals()}
+function watch(dt){if(lvl>=2||still)return;fN++;fSum+=dt;if(fN>=90){const avg=fSum/fN;fN=0;fSum=0;if(avg>.034){lvl++;cover.classList.add("lite");if(lvl===1){P.length=Math.ceil(P.length*.6)}glLast=-1}}}
+function tick(now){
+ const dt=Math.min(.05,(now-(last||now))/1000);last=now;
+ for(const p of P){p.ph+=dt*1.6;p.y+=p.vy*dt;p.x+=(p.vx+Math.sin(p.ph)*26)*dt;p.a+=p.va*dt;if(p.y>H+20||p.x>W+20)Object.assign(p,mk(true),{x:Math.random()*W*1.1-W*.2})}
+ spawn(dt);watch(dt);frame(now-t0,dt);
+ raf=(cover.style.display==="none"||document.hidden)?0:requestAnimationFrame(tick);
+}
+function startPetals(){if(still||raf)return;last=0;raf=requestAnimationFrame(tick)}
+const ro=new ResizeObserver(size);ro.observe(cv);
+const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+Promise.all(Object.entries(IMGS).map(([k,s])=>load(s).then(i=>IM[k]=i))).then(()=>{if(Object.values(IM).every(Boolean))initGL();size();if(still)frame(0,0)});
+size();
+P=Array.from({length:W<700?60:135},()=>mk(false));
+document.fonts&&document.fonts.ready.then(()=>{measureTitle();glLast=-1});addEventListener("resize",measureTitle);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cover.style.display!=="none")startPetals()});
+if(still)frame(0,0);else startPetals();
+
+{const hg=$(".hanger"),sh=$(".sheet");const setH=()=>hg.style.setProperty("--sh",sh.offsetHeight+"px");setH();addEventListener("resize",setH)}
+renderAll();route(true);
+}

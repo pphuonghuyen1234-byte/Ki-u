@@ -57,10 +57,14 @@ export async function nghi(cau, signal, goiMay = goi) {
 /* chặn gọi dồn, để khóa miễn phí không bị người lạ dùng hết */
 const SO = new Map(); let TONG = []; const quaTay = ip => { const n = Date.now(), L = (SO.get(ip) || []).filter(t => n - t < 60000); TONG = TONG.filter(t => n - t < 60000); if (L.length >= 8 || TONG.length >= 30) return true; L.push(n); TONG.push(n); SO.set(ip, L); if (SO.size > 500) SO.clear(); return false; };
 
-export function GET() { return tra({ co: !!khoa() }); }
-export async function POST(req) {
+/* ngoài chính trang này chỉ nhận thêm đúng trang dự thi trên Cloudflare Pages, kể cả bản xem trước của nó */
+const BAN = /^https:\/\/([a-z0-9-]+\.)?kieu-twoshores\.pages\.dev$/, mo = (req, r) => { const o = req.headers.get('origin'); r.headers.set('Vary', 'Origin'); if (o && BAN.test(o)) { r.headers.set('Access-Control-Allow-Origin', o); r.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); r.headers.set('Access-Control-Allow-Headers', 'Content-Type'); r.headers.set('Access-Control-Max-Age', '86400'); } return r; };
+export function OPTIONS(req) { return mo(req, new Response(null, { status: 204 })); }
+export function GET(req) { return mo(req, tra({ co: !!khoa() })); }
+export async function POST(req) { return mo(req, await nhan(req)); }
+async function nhan(req) {
   if (!khoa()) return tra({ loi: 'chưa gắn khóa' }, 503);
-  const o = req.headers.get('origin'), h = req.headers.get('host'); if (o && h && new URL(o).host !== h) return tra({ loi: 'chỉ nhận từ trang này' }, 403);
+  const o = req.headers.get('origin'), h = req.headers.get('host'); if (o && h && !BAN.test(o) && new URL(o).host !== h) return tra({ loi: 'chỉ nhận từ trang này' }, 403);
   let cau = ''; try { cau = String((await req.json()).cau || '').normalize('NFC').trim(); } catch { return tra({ loi: 'thân lệnh hỏng' }, 400); } if (!cau || cau.length > 300) return tra({ loi: 'câu lệnh trống hoặc dài quá 300 chữ' }, 400);
   if (quaTay((req.headers.get('x-forwarded-for') || '?').split(',')[0])) return tra({ loi: 'gọi dồn quá, đợi một phút' }, 429);
   const t = Date.now(); try { const k = await nghi(cau, AbortSignal.timeout(HAN)); return tra({ ...k, mat: Date.now() - t }); }
