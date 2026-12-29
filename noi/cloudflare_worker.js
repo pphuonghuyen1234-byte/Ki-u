@@ -3,7 +3,7 @@
      /?goc               xem vỏ gốc, chưa nối
      /may/...            lấy thẳng từ kho GitHub, nên sửa ở GitHub là trang đổi theo
      /api/truong_doan    agent Trưởng đoàn: mô hình ngôn ngữ của Cloudflare đọc câu lệnh, tự tra truyện, rồi giao việc */
-const NGUON = ['https://pphuonghuyen1234-byte.github.io/Ki-u', 'https://raw.githubusercontent.com/pphuonghuyen1234-byte/Ki-u/main'];
+const NGUON = ['https://pphuonghuyen1234-byte.github.io/Kieu2shores', 'https://raw.githubusercontent.com/pphuonghuyen1234-byte/Kieu2shores/main'];
 const LOAI = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json; charset=utf-8', svg: 'image/svg+xml', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp4: 'video/mp4', m4a: 'audio/mp4', mp3: 'audio/mpeg' };
 const NANG = new Set(['jpg', 'png', 'webp', 'mp4', 'm4a', 'mp3']);
 let dung = 0, xetLai = 0;
