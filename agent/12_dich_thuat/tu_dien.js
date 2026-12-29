@@ -35,7 +35,7 @@ globalThis.KIEU_TD = {
     '12 gương mặt, xoay đủ 360 độ': ['Twelve faces, turning a full 360 degrees', '十二張面容，可作 360 度旋轉'],
     'Mỗi người một khối đầu ba chiều riêng, dựng theo tỉ lệ của bản vẽ mẫu: vòng sọ tròn, mày ngang tâm vòng, cằm ở 1,28 lần bán kính, dưới cằm đầy tới cổ. Kéo ngang trên hình để xoay, đội vẽ lại ngay trên máy bạn.': ['Each person has a separate head volume built to the proportions of the model sheet. Drag across the picture to turn it; the agents redraw it on your device.', '每位人物都有獨立的立體頭部，依設定圖的比例建構。在圖上左右拖動即可旋轉，Agent 會在你的裝置上即時重繪。'],
     'Tự xoay': ['Auto turn', '自動旋轉'], 'Đường đo': ['Measuring lines', '測量線'], 'Bình thản': ['Calm', '平靜'], 'Cười tươi': ['Smiling', '微笑'], 'Thẹn': ['Shy', '羞怯'], 'Buồn': ['Sad', '悲傷'], 'Ngạc nhiên': ['Surprised', '驚訝'], 'Nghiêm': ['Stern', '嚴肅'],
-    'Mặt dài': ['Face length', '臉長'], 'Hàm rộng': ['Jaw width', '頷寬'], 'Đuôi mắt': ['Outer eye', '眼尾'], 'Sống mũi': ['Nose bridge', '鼻樑'], 'Tuổi trên mặt': ['Apparent age', '面貌年齡'], 'Giống nhất với': ['Closest to', '最相近'], 'trẻ': ['young', '年輕'], 'trung niên': ['middle aged', '中年'], 'lớn tuổi': ['elderly', '年長'],
+    'Mặt dài': ['Face length', '臉長'], 'Hàm rộng': ['Jaw width', '頷寬'], 'Đuôi mắt': ['Outer eye', '眼尾'], 'Sống mũi': ['Nose bridge', '鼻樑'], 'Tuổi trên mặt': ['Apparent age', '面貌年齡'], 'Giống nhất với': ['Closest to', '最相近'], 'ngang': ['level', '平直'], 'trẻ': ['young', '年輕'], 'trung niên': ['middle aged', '中年'], 'lớn tuổi': ['elderly', '年長'],
     'Quan phủ': ['The Magistrate', '府尹'], 'Hoạn phu nhân': ['Lady Hoạn', '宦夫人'], 'Bà quản gia': ['The Housekeeper', '管家婆'],
     'Quay lại cảnh này': ['Film this scene again', '重新拍攝此場'], 'Tải phim này': ['Download this film', '下載此片'],
     'Tranh đội vừa vẽ': ['Drawn by the agents', 'Agent 的畫作'],
@@ -86,6 +86,7 @@ globalThis.KIEU_TD = {
   },
   /* câu có số */
   mau: [
+    [/^cao ([\d,.]+)$/, m => `height ${m[1]}`, m => `高 ${m[1]}`],
     [/^Đang chiếu: (.+)$/, (m, t) => `Now playing: ${t(m[1])}`, (m, t) => `正在播放：${t(m[1])}`],
     [/^(\d+) độ$/, m => `${m[1]}°`, m => `${m[1]} 度`], [/^([\d,]+) phần trăm mẫu chung$/, m => `${m[1]}% of the base model`, m => `基準模型的 ${m[1]}%`], [/^(.+), cách ([\d,]+) điểm, ngưỡng ([\d,]+)$/, (m, t) => `${m[1]}, ${m[2]} points away, threshold ${m[3]}`, (m, t) => `${t(m[1])}，相差 ${m[2]} 分，門檻 ${m[3]}`], [/^xếch ([\d,.]+)$/, m => `tilts up ${m[1]}`, m => `上揚 ${m[1]}`], [/^cụp ([\d,.]+)$/, m => `tilts down ${m[1]}`, m => `下垂 ${m[1]}`],
     [/^(\d+) trên (\d+) mục đạt, số ghi lúc quay phim\.$/, m => `${m[1]} of ${m[2]} items pass, recorded during filming.`, m => `${m[1]} / ${m[2]} 項通過，數據於拍攝時記錄。`], [/^Vừa đo lại ngay trên máy bạn: (\d+) trên (\d+) mục đạt\./, m => `Measured again on your device: ${m[1]} of ${m[2]} pass. Items that need the whole film keep the filming record.`, m => `剛在你的裝置上重新量測：${m[1]} / ${m[2]} 項通過。需整片量測者保留拍攝時記錄。`], [/^Đang đo: (.+)\.$/, (m, t) => `Measuring: ${t(m[1])}.`, (m, t) => `正在量測：${t(m[1])}。`],
