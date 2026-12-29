@@ -1,2 +1,2 @@
-/* nghe_vai.js */
-globalThis.KIEU_NGHE_VAI={};
+/* nghe_vai.js: lời nghe thử của vai chỉ nói ở câu ngoài phim. n là số câu lục trong Truyện Kiều. */
+globalThis.KIEU_NGHE_VAI={"vuong_quan": {"n": 111, "zh": "姊姊怎麼這樣說？句句往自己身上攬，叫人聽了不安。", "en": "Sister, how can you say such things? Each word you draw upon yourself is hard to hear."}, "dam_tien": {"n": 193, "zh": "自古聲氣相通。白日才見過面，怎麼就忘了？", "en": "Kindred spirits have known each other of old. We met only today; have you forgotten so soon?"}, "vuong_ba": {"n": 225, "zh": "夜這麼深了，怎麼還輾轉難眠？梨花似的臉上，淚珠還沒乾呢。", "en": "Why do you toss and turn so deep in the night, with tears like rain on a pear blossom?"}, "hoan_ba": {"n": 1733, "zh": "既已賣身進了我家的門，還敢這般傲慢作態！", "en": "You sold yourself into my house, and still you dare to put on such airs?"}};
