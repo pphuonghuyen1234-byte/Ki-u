@@ -4,8 +4,8 @@
 import DOAN from './_doan.mjs';
 
 export const maxDuration = 30;
-const GOC = process.env.GEMINI_BASE || 'https://generativelanguage.googleapis.com', MAY = (process.env.GEMINI_MODEL || 'gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite').split(',').map(s => s.trim()).filter(Boolean);
-const khoa = () => (process.env.GEMINI_API_KEY || '').trim(), HAN = 13000, VONG = 6;
+const GOC = process.env.GEMINI_BASE || 'https://generativelanguage.googleapis.com', MAY = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite,gemini-3.6-flash,gemini-3.8-flash').split(',').map(s => s.trim()).filter(Boolean);
+const khoa = () => (process.env.GEMINI_API_KEY || '').trim(), HAN = 23000, MOT = 9000, VONG = 6;
 const THEO = new Map(DOAN.map(d => [d.id, d])), tra = (o, m = 200) => Response.json(o, { status: m, headers: { 'Cache-Control': 'no-store' } });
 const bo = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'), chu = s => bo(s).split(/[^a-z0-9\u4e00-\u9fff]+/).filter(w => w.length > 1);
 const daiCau = d => d.cau.reduce((s, c) => s + c.dai + .6, 2.3), KHO = DOAN.map(d => bo([d.ten, d.nguoi.join(' '), d.tim, ...d.cau.map(c => c.vi + ' ' + c.en + ' ' + c.zh)].join(' ')));
@@ -41,16 +41,17 @@ ly_do không dùng dấu gạch ngang.
 DANH MỤC (id | hồi | tên | người):
 ${DOAN.map(d => `${d.id} | ${d.hoi} | ${d.ten} | ${d.nguoi.join(', ')}`).join('\n')}`;
 
-async function goi(may, contents, signal) {
-  const r = await fetch(`${GOC}/v1beta/models/${may}:generateContent`, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': khoa() }, body: JSON.stringify({ systemInstruction: { parts: [{ text: DAN }] }, contents, tools: [{ functionDeclarations: KHAI }], toolConfig: { functionCallingConfig: { mode: 'ANY' } }, generationConfig: { temperature: .3, maxOutputTokens: 2048 } }) });
-  if (!r.ok) { const e = new Error('gemini ' + r.status); e.ma = r.status; try { e.chi = (await r.json()).error?.status; } catch { /* không có thân lỗi */ } throw e; } return r.json();
+async function goi(may, contents, signal, nghiIt = true) {
+  const het = AbortSignal.any([signal, AbortSignal.timeout(MOT)]), r = await fetch(`${GOC}/v1beta/models/${may}:generateContent`, { method: 'POST', signal: het, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': khoa() }, body: JSON.stringify({ systemInstruction: { parts: [{ text: DAN }] }, contents, tools: [{ functionDeclarations: KHAI }], toolConfig: { functionCallingConfig: { mode: 'ANY' } }, generationConfig: { maxOutputTokens: 2048, ...(nghiIt ? { thinkingConfig: { thinkingLevel: /lite/.test(may) ? 'minimal' : 'low' } } : {}) } }) });
+  if (r.status === 400 && nghiIt) { const c = await r.clone().text(); if (/thinking/i.test(c)) return goi(may, contents, signal, false); }
+  if (!r.ok) { const e = new Error('gemini ' + r.status); e.ma = r.status; try { const l = (await r.json()).error; e.chi = `${l?.status || ''} ${String(l?.message || '').slice(0, 140)}`; } catch { /* không có thân lỗi */ } throw e; } return r.json();
 }
 export async function nghi(cau, signal, goiMay = goi) {
-  let loiCuoi; for (const may of MAY) { const T = [{ role: 'user', parts: [{ text: cau }] }], buoc = [];
-    try { for (let v = 0; v < VONG; v++) { const j = await goiMay(may, T, signal), ct = j.candidates?.[0]?.content, G = (ct?.parts || []).filter(p => p.functionCall); if (!G.length) throw Object.assign(new Error('mô hình không gọi công cụ'), { ma: 0 }); T.push(ct); const dap = [];
-        for (const { functionCall: f } of G) { let kq; if (f.name === 'giao_viec') { const s = soat(f.args || {}, cau); if (s.ok) { buoc.push({ cong_cu: f.name, kq: 'đạt' }); return { ...s.ok, buoc, may }; } kq = { loi: s.loi, viec: 'sửa rồi gọi lại giao_viec' }; } else kq = CU[f.name] ? CU[f.name](f.args || {}) : { loi: 'không có công cụ này' }; buoc.push({ cong_cu: f.name, voi: sach(f.args?.tu_khoa || f.args?.id), kq: kq.loi ? 'trả lại: ' + sach(kq.loi) : f.name === 'tra_truyen' ? `${kq.doan.length} đoạn` : `${kq.cau?.length || 0} cặp câu` }); dap.push({ functionResponse: { name: f.name, ...(f.id ? { id: f.id } : {}), response: kq } }); }
+  let loiCuoi; const nhip = []; for (const may of MAY) { const T = [{ role: 'user', parts: [{ text: cau }] }], buoc = [];
+    try { for (let v = 0; v < VONG; v++) { const t1 = Date.now(), j = await goiMay(may, T, signal); nhip.push(Date.now() - t1); const ct = j.candidates?.[0]?.content, G = (ct?.parts || []).filter(p => p.functionCall); if (!G.length) throw Object.assign(new Error('mô hình không gọi công cụ'), { ma: 0 }); T.push(ct); const dap = [];
+        for (const { functionCall: f } of G) { let kq; if (f.name === 'giao_viec') { const s = soat(f.args || {}, cau); if (s.ok) { buoc.push({ cong_cu: f.name, kq: 'đạt' }); return { ...s.ok, buoc, may, nhip }; } kq = { loi: s.loi, viec: 'sửa rồi gọi lại giao_viec' }; } else kq = CU[f.name] ? CU[f.name](f.args || {}) : { loi: 'không có công cụ này' }; buoc.push({ cong_cu: f.name, voi: sach(f.args?.tu_khoa || f.args?.id), kq: kq.loi ? 'trả lại: ' + sach(kq.loi) : f.name === 'tra_truyen' ? `${kq.doan.length} đoạn` : `${kq.cau?.length || 0} cặp câu` }); dap.push({ functionResponse: { name: f.name, ...(f.id ? { id: f.id } : {}), response: kq } }); }
         T.push({ role: 'user', parts: dap }); } throw Object.assign(new Error('quá số vòng'), { ma: 0 });
-    } catch (e) { loiCuoi = e; if (signal?.aborted || [400, 401, 403].includes(e.ma)) throw e; } } throw loiCuoi;
+    } catch (e) { loiCuoi = e; try { e.may = may; } catch { /* lỗi khóa thuộc tính */ } console.warn('truong_doan bỏ', may, e.ma ?? '', e.chi ?? '', e.name); if (signal?.aborted || [400, 401, 403].includes(e.ma)) throw e; } } throw loiCuoi;
 }
 /* chặn gọi dồn, để khóa miễn phí không bị người lạ dùng hết */
 const SO = new Map(); let TONG = []; const quaTay = ip => { const n = Date.now(), L = (SO.get(ip) || []).filter(t => n - t < 60000); TONG = TONG.filter(t => n - t < 60000); if (L.length >= 8 || TONG.length >= 30) return true; L.push(n); TONG.push(n); SO.set(ip, L); if (SO.size > 500) SO.clear(); return false; };
@@ -62,5 +63,5 @@ export async function POST(req) {
   let cau = ''; try { cau = String((await req.json()).cau || '').normalize('NFC').trim(); } catch { return tra({ loi: 'thân lệnh hỏng' }, 400); } if (!cau || cau.length > 300) return tra({ loi: 'câu lệnh trống hoặc dài quá 300 chữ' }, 400);
   if (quaTay((req.headers.get('x-forwarded-for') || '?').split(',')[0])) return tra({ loi: 'gọi dồn quá, đợi một phút' }, 429);
   const t = Date.now(); try { const k = await nghi(cau, AbortSignal.timeout(HAN)); return tra({ ...k, mat: Date.now() - t }); }
-  catch (e) { console.error('truong_doan', e.ma ?? '', e.chi ?? '', e.name, String(e.message).slice(0, 120)); const ma = e.ma; return tra({ loi: ma === 429 ? 'hết lượt miễn phí lúc này' : [400, 401, 403].includes(ma) ? 'khóa chưa dùng được' : e.name === 'TimeoutError' ? 'mô hình trả lời chậm' : 'mô hình đang bận', ma: ma || 0 }, 502); }
+  catch (e) { console.error('truong_doan', e.may ?? '', e.ma ?? '', e.chi ?? '', e.name, String(e.message).slice(0, 120)); const ma = e.ma; return tra({ loi: ma === 429 ? 'hết lượt miễn phí lúc này' : [400, 401, 403].includes(ma) ? 'khóa chưa dùng được' : e.name === 'TimeoutError' ? 'mô hình trả lời chậm' : 'mô hình đang bận', ma: ma || 0 }, 502); }
 }
