@@ -608,5 +608,4 @@ if(still)frame(0,0);else startPetals();
 
 {const hg=$(".hanger"),sh=$(".sheet");const setH=()=>hg.style.setProperty("--sh",sh.offsetHeight+"px");setH();addEventListener("resize",setH)}
 renderAll();route(true);
-{const s=document.createElement("script");s.src="/may/noi/studio.js";document.body.append(s)}
 }
