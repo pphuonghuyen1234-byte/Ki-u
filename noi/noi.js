@@ -105,7 +105,7 @@ dung:["Dừng", "Stop", "停止"],
 bVoice:["Giọng nói", "Voice", "配音"],
 bSub:["Phụ đề", "Subtitles", "字幕"],
 chonD:["Chọn đoạn", "Passage", "選擇段落"],
-rieng:["Mọi việc chạy ngay trong trình duyệt của bạn, câu lệnh không gửi đi đâu. Hình và giọng do AI tạo.", "Everything runs in your own browser; your brief is not sent anywhere. Pictures and voices are AI-made.", "全程在你的瀏覽器內運行，指令不會外傳。畫面與配音由 AI 生成。"],dungH:["Dừng cho tôi duyệt từng chặng","Pause for my approval at each stage","每個階段暫停供我審核"],
+rieng:["Mọi việc chạy ngay trong trình duyệt của bạn, câu lệnh không gửi đi đâu. Hình và giọng do AI tạo.", "Everything runs in your own browser; your brief is not sent anywhere. Pictures and voices are AI-made.", "全程在你的瀏覽器內運行，指令不會外傳。畫面與配音由 AI 生成。"],khongGl:["Trình duyệt này đang tắt phần đồ họa (WebGL2) nên đội chưa vẽ được. Hãy bật tăng tốc phần cứng trong cài đặt trình duyệt, hoặc mở trang bằng Chrome, Edge, Safari bản mới.","Graphics (WebGL2) are switched off in this browser, so the agents cannot draw. Turn on hardware acceleration in the browser settings, or open the page in a recent Chrome, Edge or Safari.","此瀏覽器已停用圖形功能（WebGL2），智能體無法繪製。請在瀏覽器設定開啟硬體加速，或使用新版 Chrome、Edge、Safari。"],dungH:["Dừng cho tôi duyệt từng chặng","Pause for my approval at each stage","每個階段暫停供我審核"],
 daDung:["Đã dừng, chưa có phim mới.","Stopped. No new film yet.","已停止，尚無新片。"],
 docLenh:["Đang đọc câu lệnh của bạn.","Reading your brief.","正在閱讀你的指令。"],
 mayMo:["Đang mở kho truyện và gọi đội agent, chờ vài giây.", "Opening the archive and calling the agents, a few seconds.", "正在開啟故事庫並召集智能體，請稍候。"],
@@ -228,7 +228,7 @@ function renderKpis(){
 }
 /* màn chiếu: lúc chờ là bức tranh đội vừa vẽ cho đoạn đang chọn, lúc quay là hình đang vẽ, lúc xong là phim mới. Trang không chiếu phim quay sẵn */
 /* VeCanh: dựng đúng cảnh ấy rồi diễn tới từng thời điểm cần vẽ. Mỗi quãng ngắn lại nhường máy; đội bắt đầu quay phim thì dừng vẽ ngay */
-const nhuong=()=>new Promise(r=>setTimeout(r,0)),daVe=new Map();let phienVe=0;
+const nhuong=()=>new Promise(r=>setTimeout(r,0)),daVe=new Map();let phienVe=0;const veDuoc=()=>!!K&&K.dien.co3D!==false;
 async function veCanh(h,mocs,xong,con){
  const V=K.dien,S=V.sk,c=DC.banMau(h,"vi"),rong=1280,cao=720;for(const d of c.ds)for(const n in d.san.nv)if(!V.NGUOI[n])V.goiVai(n);
  await V.nap();await S.napNen();const F=new S.Phim(c.ds);await F.nenXong;const cv=document.createElement("canvas");cv.width=rong;cv.height=cao;const x=cv.getContext("2d",{alpha:false});let t=0;
@@ -236,11 +236,11 @@ async function veCanh(h,mocs,xong,con){
   if(dang||!con())return false;F.ve(x,rong,cao);xong(i,cv);await nhuong()}
  return true}
 const canGiua=id=>{const C=DC.bangCanh(DC.banMau(HM.get(id),"vi")),z=C.find(q=>q.ai)||C[0];return z.t0+(z.t1-z.t0)*.5};
-async function veBia(id){const o=$("#choQuay canvas"),x=o.getContext("2d"),k="bia:"+id;if(daVe.has(k)){x.drawImage(daVe.get(k),0,0,o.width,o.height);return}
+async function veBia(id){if(!veDuoc())return;const o=$("#choQuay canvas"),x=o.getContext("2d"),k="bia:"+id;if(daVe.has(k)){x.drawImage(daVe.get(k),0,0,o.width,o.height);return}
  x.fillStyle="#efe3c8";x.fillRect(0,0,o.width,o.height);try{await veCanh(HM.get(id),[canGiua(id)],(i,cv)=>{const b=document.createElement("canvas");b.width=960;b.height=540;b.getContext("2d").drawImage(cv,0,0,960,540);daVe.set(k,b);if(curPhim===id)x.drawImage(b,0,0)},()=>curPhim===id&&!ketQua)}catch(e){}}
 function chieuSan(id){
  const h=HM.get(id),v=$("#phim"),o=$("#choQuay");if(!h)return;curPhim=id;ketQua=null;$("#tranhRa").hidden=true;$("#xem").hidden=true;v.pause();v.removeAttribute("src");v.hidden=true;
- o.hidden=dang;o.dataset.quay=id;o.querySelector("b").textContent=L(["Quay đoạn này","Film this passage","拍攝此段"]);o.setAttribute("aria-label",L(["Quay đoạn ","Film ","拍攝："])+dt(h.ten));
+ o.hidden=dang;o.dataset.quay=id;o.disabled=!veDuoc();o.querySelector("span").hidden=!veDuoc();o.querySelector("b").textContent=L(["Quay đoạn này","Film this passage","拍攝此段"]);o.setAttribute("aria-label",L(["Quay đoạn ","Film ","拍攝："])+dt(h.ten));
  $("#phimT").textContent=cau3([tenHoi(h.hoi)+L([": ",": ","："])+dt(h.ten),phut(DC.banMau(h,"vi").dai),L(["Bấm là đội tự vẽ, tự dựng cảnh, tự quay ngay trong trình duyệt của bạn","Press it and the agents draw, stage and film it right here in your browser","按下後，智能體即在你的瀏覽器內繪製、佈景並拍攝"])]);
  $("#taiPhim").hidden=true;$("#quayLai").hidden=true;$("#quayDoan").hidden=true;renderKpis();renderTap();if(!dang)veBia(id);
 }
@@ -287,7 +287,7 @@ function renderBoard(){
  veBang();
 }
 /* đội vẽ từng khung phân cảnh ngay trên trang, vẽ tới đâu hiện tới đó; đã vẽ thì giữ lại */
-async function veBang(){if(!K||dang)return;const id=curDoan,p=++phienVe,con=()=>p===phienVe&&curDoan===id&&location.hash.slice(1)==="storyboard";if(!con())return;const h=HM.get(id),C=DC.bangCanh(DC.banMau(h,"vi")),o=n=>document.querySelector(`#frames [data-khung="${n}"]`),dan=(n,b)=>{const q=o(n);if(q)q.getContext("2d").drawImage(b,0,0,q.width,q.height)},cu=daVe.get("bang:"+id);
+async function veBang(){if(!veDuoc()||dang)return;const id=curDoan,p=++phienVe,con=()=>p===phienVe&&curDoan===id&&location.hash.slice(1)==="storyboard";if(!con())return;const h=HM.get(id),C=DC.bangCanh(DC.banMau(h,"vi")),o=n=>document.querySelector(`#frames [data-khung="${n}"]`),dan=(n,b)=>{const q=o(n);if(q)q.getContext("2d").drawImage(b,0,0,q.width,q.height)},cu=daVe.get("bang:"+id);
  if(cu&&cu.length===C.length){cu.forEach((b,i)=>dan(i+1,b));return}const ra=[];for(const z of C){const q=o(z.so);if(q){const x=q.getContext("2d");x.fillStyle="#efe3c8";x.fillRect(0,0,640,360)}}
  try{if(await veCanh(h,C.map(z=>z.t0+(z.t1-z.t0)*.55),(i,cv)=>{const b=document.createElement("canvas");b.width=640;b.height=360;b.getContext("2d").drawImage(cv,0,0,640,360);ra.push(b);dan(i+1,b)},con))daVe.set("bang:"+id,ra)}catch(e){}}
 addEventListener("hashchange",()=>setTimeout(veBang,50));
@@ -355,8 +355,8 @@ $("#mcChay").addEventListener("click",async e=>{let a;try{a=JSON.parse($("#mcTha
 function renderAll(){
  if(K&&K.ngu()!==lang)M.KIEU_GIAO_DIEN.doiNgu(lang);
  renderStatic();renderBrief();renderAgents();renderKpis();renderBible();renderBoard();renderTrans();renderComp();renderRights();renderExport();renderBiz();renderTap();
- $("#mayBao").hidden=!!K;$("#mayBao").textContent=T(loiMay?"mayLoi":"mayMo");
- $("#runBtn").disabled=dang||!K;$("#runBtn span").textContent=T(dang?"running":daChay?"again":"run");
+ $("#mayBao").hidden=veDuoc();$("#mayBao").textContent=veDuoc()?"":T(loiMay?"mayLoi":K?"khongGl":"mayMo");
+ $("#runBtn").disabled=dang||!veDuoc();$("#runBtn span").textContent=T(dang?"running":daChay?"again":"run");
  if(K&&!dang&&!ketQua&&curPhim)chieuSan(curPhim);
  if(cong)datCong(cong);
 }
@@ -383,7 +383,7 @@ function soi(){
  $("#phimT").textContent=ve?"":mi("log").textContent;
 }
 async function quay(cau,{thang=false,dau=[]}={}){
- if(dang)return;if(!await moMay())return toast(T("mayLoi"));
+ if(dang)return;if(!await moMay())return toast(T("mayLoi"));if(!veDuoc())return toast(T("khongGl"));
  dang=true;daChay=true;ketQua=null;tt=[];nk=[];soi.dau=dau;dauVet="";cong="";datCong("");renderKpis();lanCuoi={cau,thang,dau};
  $("#phim").pause();$("#choQuay").hidden=true;$("#taiPhim").hidden=$("#quayLai").hidden=$("#quayDoan").hidden=true;$("#dung").hidden=false;$("#runBtn").disabled=true;$("#runBtn span").textContent=T("running");renderTap();
  const F=FORMATS[+$("#fmt").value||0];datO("goc_khung",F[1]);datO("goc_dodai",F[2]);datO("goc_ban",$("#giong").value);datO("goc_pd",$("#phude").value);mi("goc_duyet").checked=!!($("#dungDuyet")&&$("#dungDuyet").checked);

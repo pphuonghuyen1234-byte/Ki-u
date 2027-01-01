@@ -15,7 +15,7 @@
 .man [hidden],#manchieu [hidden]{display:none}
 .tranhra{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
 .tranhra img{flex:none;width:min(86%,400px);height:auto;border-radius:8px;border:1px solid var(--line);scroll-snap-align:start}
-.man:has(>[hidden]+[hidden]){display:none}
+.man:not(:has(>:not([hidden]))){display:none}
 #gateDs small{color:var(--mute)}
 .tien{margin-top:12px;font-size:14px;color:var(--mute)}
 .tien div{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:6px}
@@ -96,3 +96,4 @@
 #choQuay i{width:0;height:0;border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
 #choQuay:focus-visible{outline:3px solid #b5495b;outline-offset:2px}
 .pic canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+#choQuay span[hidden]{display:none}
