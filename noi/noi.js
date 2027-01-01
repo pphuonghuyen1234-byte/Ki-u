@@ -240,8 +240,8 @@ async function veBia(id){if(!veDuoc())return;const o=$("#choQuay canvas"),x=o.ge
  x.fillStyle="#efe3c8";x.fillRect(0,0,o.width,o.height);try{await veCanh(HM.get(id),[canGiua(id)],(i,cv)=>{const b=document.createElement("canvas");b.width=960;b.height=540;b.getContext("2d").drawImage(cv,0,0,960,540);daVe.set(k,b);if(curPhim===id)x.drawImage(b,0,0)},()=>curPhim===id&&!ketQua)}catch(e){}}
 function chieuSan(id){
  const h=HM.get(id),v=$("#phim"),o=$("#choQuay");if(!h)return;curPhim=id;ketQua=null;$("#tranhRa").hidden=true;$("#xem").hidden=true;v.pause();v.removeAttribute("src");v.hidden=true;
- o.hidden=dang;o.dataset.quay=id;o.disabled=!veDuoc();o.querySelector("span").hidden=!veDuoc();o.querySelector("b").textContent=L(["Quay đoạn này","Film this passage","拍攝此段"]);o.setAttribute("aria-label",L(["Quay đoạn ","Film ","拍攝："])+dt(h.ten));
- $("#phimT").textContent=cau3([tenHoi(h.hoi)+L([": ",": ","："])+dt(h.ten),phut(DC.banMau(h,"vi").dai),L(["Bấm là đội tự vẽ, tự dựng cảnh, tự quay ngay trong trình duyệt của bạn","Press it and the agents draw, stage and film it right here in your browser","按下後，智能體即在你的瀏覽器內繪製、佈景並拍攝"])]);
+ o.hidden=dang||!veDuoc();o.dataset.quay=id;o.querySelector("b").textContent=L(["Quay đoạn này","Film this passage","拍攝此段"]);o.setAttribute("aria-label",L(["Quay đoạn ","Film ","拍攝："])+dt(h.ten));
+ $("#phimT").textContent=cau3([tenHoi(h.hoi)+L([": ",": ","："])+dt(h.ten),phut(DC.banMau(h,"vi").dai),!veDuoc()?T("khongGl").replace(/[.。]\s*$/,""):L(["Bấm là đội tự vẽ, tự dựng cảnh, tự quay ngay trong trình duyệt của bạn","Press it and the agents draw, stage and film it right here in your browser","按下後，智能體即在你的瀏覽器內繪製、佈景並拍攝"])]);
  $("#taiPhim").hidden=true;$("#quayLai").hidden=true;$("#quayDoan").hidden=true;renderKpis();renderTap();if(!dang)veBia(id);
 }
 function chieuMoi(){
