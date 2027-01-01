@@ -31,6 +31,8 @@
     [/^Một toàn cảnh, (\d+) cú cận: (.+)\.$/, m => `One wide shot, ${m[1]} close ups: ${m[2].split('; ').map(z => sac(z, 0)).join('; ')}.`, m => `一個全景，${m[1]} 個近景：${m[2].split('; ').map(z => sac(z, 1)).join('；')}。`],
     [/^Giữ một toàn cảnh/, () => 'One wide shot with a slow push.', () => '保持全景，緩慢推近。'],
     [/^Vẽ (.+?), mỗi nền năm lớp; dựng (\d+) nhân vật.* trong (.+)\.$/, m => `Painted the set in five layers and ${m[2]} characters in ${P(m[3])}.`, m => `以 ${Z(m[3])} 繪成五層背景與 ${m[2]} 位人物。`],
+    [/^Soi ngay trong lúc quay, mỗi giây phim 60 nhịp/, () => 'Checking while filming, 60 steps for each second of film. If an error appears, filming stops, it is fixed and shot again.', () => '邊拍邊檢，每秒影片檢查 60 次。如有錯誤即停拍，修正後重拍。'],
+    [/^Soi xong ([\d.]+) nhịp ngay lúc quay: (.+), (\d+) điểm\.$/, m => `Checked ${m[1].replace('.', ',')} steps while filming: ${/^sáu/.test(m[2]) ? 'all six checks clean' : 'passed, with small notes'}, ${m[3]} points.`, m => `拍攝時共檢查 ${m[1].replace('.', ',')} 次：${/^sáu/.test(m[2]) ? '六項皆無誤' : '合格，另有小提示'}，${m[3]} 分。`],
     [/^Vòng (\d+): chạy thử cả phim, sáu mục đều sạch lỗi, (\d+) điểm\.$/, m => `Round ${m[1]}: full rehearsal, all six checks clean, ${m[2]} points.`, m => `第 ${m[1]} 輪：全片試演，六項皆無誤，${m[2]} 分。`],
     [/^Vòng (\d+), .+ được (\d+) điểm/, m => `Round ${m[1]}: one check scored ${m[2]}, sent back.`, m => `第 ${m[1]} 輪：一項得 ${m[2]} 分，退回修正。`],
     [/^Đã chỉnh (\d+) chỗ, gửi Kiểm định chấm lại\.$/, m => `Fixed ${m[1]} spots and sent them back for checking.`, m => `已修正 ${m[1]} 處，送回複檢。`],
