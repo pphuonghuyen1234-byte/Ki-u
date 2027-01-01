@@ -3,6 +3,19 @@
    Sửa ở GitHub xong là trang tự cập nhật, không phải tải gì lên Cloudflare.
    Muốn sửa chữ trên trang: tìm trong bảng S bên dưới, mỗi dòng có ba tiếng Việt, Anh, Trung. */
 {
+/* ---------- phông chữ: thay phông chữ thường của vỏ bằng Lora ở mọi chỗ đang dùng nó; tựa, tiêu đề và chữ Hán giữ nguyên ---------- */
+{
+ const d=document,moc=d.querySelector("nav.tabs a")||d.body,l0=d.documentElement.lang;d.documentElement.lang="en";
+ const cu=getComputedStyle(moc).fontFamily.split(",")[0].trim().replace(/^["']|["']$/g,"");d.documentElement.lang=l0;
+ if(cu&&!/^(lora|noto|cormorant)/i.test(cu)){
+  const re=new RegExp(`(["']?)${cu.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\1`,"g");
+  const doi=L=>{for(const r of L){if(r.cssRules&&!(r instanceof CSSStyleRule)&&!(r instanceof CSSFontFaceRule))doi(r.cssRules);const t=r instanceof CSSStyleRule&&r.style;if(!t)continue;
+   for(const k of [...t])if(k==="font-family"||k.startsWith("--")){const v=t.getPropertyValue(k);if(v.includes(cu))t.setProperty(k,v.replace(re,'"Lora Kieu"'),t.getPropertyPriority(k))}}};
+  for(const b of d.styleSheets)try{doi(b.cssRules)}catch(e){}
+ }
+ /* chữ Kiều trên con dấu: bản phồn thể */
+ const di=d.createTreeWalker(d.body,NodeFilter.SHOW_TEXT);for(let n;n=di.nextNode();)if(n.data.trim()==="翘"){n.data="翹";n.parentElement.classList.add("chukieu")}
+}
 /* ---------- gắn thêm vào vỏ những chỗ nó chưa có ---------- */
 {
  const q=s=>document.querySelector(s),them=(noi,e,h)=>e.insertAdjacentHTML(noi,h);
