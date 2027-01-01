@@ -28,7 +28,7 @@
  /* cột phải: màn chiếu đứng trên, tiến trình agent đứng dưới */
  const tien=q("#agents").closest(".card"),cot=document.createElement("div");cot.className="cotphai";tien.replaceWith(cot);
  them("beforeend",cot,`<div class="card" id="manchieu"><h3 data-i="outH"></h3><div class="man"><video id="phim" controls playsinline preload="metadata"></video><canvas id="xem" width="960" height="540" hidden></canvas></div><div class="tranhra" id="tranhRa" hidden></div><div class="tien" id="tien" hidden><div><i></i></div><span></span></div><p class="phimt" id="phimT"></p><div class="acts" id="nutPhim"><a class="btn" id="taiPhim" data-i="taiPhim" hidden></a><button class="btn" id="quayDoan" type="button" data-i="quayDoan" hidden></button><button class="btn ghost" id="quayLai" type="button" data-i="quayLai" hidden></button><button class="btn ghost" id="dung" type="button" data-i="dung" hidden></button></div><h3 id="tapH" class="taph" hidden></h3><div class="eps" id="cacTap"></div></div>`);
- cot.append(tien);q("#nutPhim").before(q("#gate"));q("#gateMsg").setAttribute("role","status");them("afterend",q("#gateMsg"),`<ol id="gateDs"></ol>`);
+ cot.append(tien);q("#nutPhim").before(q("#gate"));q("#gateMsg").setAttribute("role","status");them("afterend",q("#gateMsg"),`<ol id="gateDs"></ol>`);q("#gate").insertAdjacentHTML("beforeend",`<form id="gateSua" hidden><label for="suaChu"></label><textarea id="suaChu" rows="2" maxlength="300"></textarea><p></p><button class="btn" type="submit"></button></form>`);
  /* các mục khác */
  q("#annToggle").closest("label").before(document.createRange().createContextualFragment(chonDoan("chonDich")));
  them("afterend",q("#cRule"),`<div class="card" style="margin-top:20px"><h3 data-i="luatH"></h3><ul class="notes" id="cLuat"></ul></div>`);
@@ -63,7 +63,7 @@ stH:["Từ một câu lệnh đến cả bộ hồ sơ sản xuất","From one p
 stP:["Viết yêu cầu, bấm chạy và xem từng tác tử nhận việc. Agent dừng ở hai điểm để bạn duyệt trước khi đi tiếp.","Write the brief, press run and watch each agent take its task. The run stops twice for your approval before going on.","寫下需求，點擊運行，觀看每個智能體接手任務。流程會在兩處暫停，等待你審核後繼續。"],
 bH:["Yêu cầu sáng tác","Creative brief","創作需求"],bPrompt:["Câu lệnh","Prompt","指令"],bFmt:["Thể loại","Format","形式"],bEps:["Số tập","Episodes","集數"],bMkt:["Thị trường","Markets","目標市場"],bAge:["Độ tuổi","Age rating","年齡分級"],bStyle:["Phong cách","Visual style","畫風"],
 run:["Chạy Agent","Run the agent","運行智能體"],running:["Đang chạy…","Running…","運行中…"],again:["Chạy lại","Run again","重新運行"],reset:["Đặt lại","Reset","重置"],
-pH:["Tiến trình Agent","Agent run","運行進度"],approve:["Duyệt và tiếp tục","Approve and continue","批准並繼續"],revise:["Yêu cầu sửa","Ask for changes","要求修改"],
+pH:["Tiến trình Agent","Agent run","運行進度"],approve:["Duyệt và tiếp tục","Approve and continue","批准並繼續"],revise:["Yêu cầu sửa","Ask for changes","要求修改"],suaH:["Bạn muốn sửa gì?","What should change?","你想改哪裡？"],suaV:["Ví dụ: ngắn hơn, dài 20 giây, giọng tiếng Trung, đổi sang đoạn Trao duyên","For example: shorter, 20 seconds, Mandarin voice, switch to Passing on the vow","例如：短一點、20 秒、國語配音、改拍託付情緣"],suaG:["Gửi cho đội","Send to the agents","交給智能體"],suaK:["Để trống thì đội dựng lại kế hoạch theo cách khác.","Leave it empty and the agents plan the scene a different way.","留空則由智能體換一種方式重新編排。"],
 gateA:["Điểm duyệt 1: kế hoạch quay đã xong, xem các câu bên dưới rồi duyệt để đội vẽ và quay.", "Checkpoint 1: the shooting plan is ready. Check the lines below, then approve to start drawing and filming.", "審核點一：拍攝方案已備妥，請看下列台詞，批准後開始繪製與拍攝。"],
 gateB:["Điểm duyệt 2: bản dựng đã xong, bạn xem thử rồi duyệt để đóng gói hồ sơ.", "Checkpoint 2: your version is ready. Have a look, then approve the package.", "審核點二：成品已完成，請過目後批准打包。"],
 stWait:["Chờ","Queued","排隊"],stRun:["Đang chạy","Running","運行中"],stDone:["Xong","Done","完成"],stGate:["Chờ duyệt","Needs approval","待審核"],
@@ -75,7 +75,7 @@ logline:["Một thiếu nữ tài sắc bán mình cứu cha, trôi dạt mườ
 arcH:["Mạch 20 hồi", "Twenty chapters", "二十回結構"],setH:["Bối cảnh đã khoá","Locked setting","已鎖定設定"],lockL:["Khoá ngoại hình","Look lock","外形鎖定"],
 sbH:["Storyboard Guofeng, mỗi khung có điểm nhất quán","Guofeng storyboards, each frame scored","國風分鏡，每幀附一致性評分"],
 sbP:["Điểm là phần mốc mặt, tỉ lệ người và trang phục khớp với thẻ nhận diện đã khoá. Dưới 0,80 thì đội báo lại cho người duyệt.", "The score is the share of face, body and costume marks that match the locked identity card. Below 0.80 the agents report it to the reviewer.", "評分為臉部、體態與服飾量測點與已鎖定識別卡的吻合比例，低於 0.80 即通報審核人。"],
-noChar:["không có nhân vật","no character","無角色"],
+noChar:["không chấm","not scored","未評分"],
 
 trH:["Bản dịch có lớp chú giải điển cố","Translations with a layer of allusions","附典故註釋的譯文"],
 trP:["Agent nhận ra các điển cố Trung Hoa nằm sẵn trong thơ Nguyễn Du và chú thích cho khán giả quốc tế.","The agent spots the Chinese allusions inside Nguyễn Du's verse and annotates them for international audiences.","智能體識別阮攸詩中的中國典故，併為國際觀眾加註。"],
@@ -259,10 +259,10 @@ const choMay=()=>`<div class="card empty"><p>${esc(T(loiMay?"mayLoi":"mayMo"))}<
 const VAIP={vuong_ong:"Cha Kiều, viên ngoại họ Vương",vuong_ba:"Mẹ Kiều",chung_cong:"Viên lại già có lòng, giúp chạy án",ma_kieu:"Người bạn ở lầu xanh, đứng ra bảo lãnh cho Kiều",thuc_ong:"Cha Thúc Sinh, nhà buôn nghiêm khắc",quan_phu:"Quan xử kiện, quý tài thơ của Kiều",khuyen:"Gia nhân của Hoạn Thư",ung:"Gia nhân của Hoạn Thư",hoan_ba:"Mẹ Hoạn Thư",quan_gia:"Người quản gia già thương Kiều",bac_ba:"Người chủ nhà dọa ép Kiều",bac_hanh:"Cháu Bạc Bà, thề rồi trở mặt",ho_ton_hien:"Quan tổng đốc, lừa Từ Hải ra hàng"};
 function renderBible(){
  if(!K){$("#chars").innerHTML=choMay();$("#epList").innerHTML="";$("#setNotes").innerHTML="";return}
- $("#chars").innerHTML=Object.keys(DC.TEN).map(id=>{const c=KIEU_THE.find(z=>z.id===id),kh=!c&&M.KIEU_TD.khoa[id],doan=J.hoi.filter(h=>h.nv.some(z=>z[0]===id)).length;
-  const khoa=c?dt(`Khóa: ${c.vi.toc}. ${c.vi.phuc_trang[c.vi.phuc_trang.length>2?1:0]}.`).replace(/^(Khóa|Locked|鎖定)[:：]\s*/,""):kh?L(kh):"",mau=c?c.mau.map(m=>m[2]):kh?kh[3]:[];
+ $("#chars").innerHTML=Object.keys(DC.TEN).map(id=>{const c=KIEU_THE.find(z=>z.id===id),kh=M.KIEU_TD.khoa[id],doan=J.hoi.filter(h=>h.nv.some(z=>z[0]===id)).length;
+  const khoa=kh?L(kh):c?dt(`Khóa: ${c.vi.toc}. ${c.vi.phuc_trang[c.vi.phuc_trang.length>2?1:0]}.`).replace(/^(Khóa|Locked|鎖定)[:：]\s*/,""):"",mau=kh?kh[3]:c?c.mau.map(m=>m[2]):[];
   const co=!!M.document.querySelector(`[data-nghe3^="vai:${id}:"]`);
-  return `<div class="card ch"><img src="${GOC}tranh/${id}.webp" alt="${esc(tenNv(id))}" loading="lazy"><div><h4>${esc(tenNv(id))}</h4><div class="r">${esc(dt(c?c.vai:VAIP[id]))} · ${esc(L([`${doan} đoạn`,`${doan} passages`,`${doan} 段`]))}</div><div class="lock"><b>${esc(T("lockL"))}:</b> ${esc(khoa)}</div><div class="mau" aria-hidden="true">${mau.map(m=>`<i style="background:${m}"></i>`).join("")}</div>${co?`<div class="nghes">${VOICES.map(z=>[z[0],L(["Nghe","Listen","聆聽"])+" "+({vi:"VI",zh:"中",en:"EN"})[z[0]]]).filter(z=>M.document.querySelector(`[data-nghe3="vai:${id}:${z[0]}"]`)).map(z=>`<button type="button" class="nghe" data-nghe="vai:${id}:${z[0]}">▸ ${esc(z[1])}</button>`).join("")}</div>`:""}</div></div>`}).join("");
+  return `<div class="card ch"><img src="${GOC}tranh/${id}.webp" alt="${esc(tenNv(id))}" loading="lazy"><div><h4>${esc(tenNv(id))}</h4><div class="r">${esc(dt(c?c.vai:VAIP[id]))} · ${esc(L([`${doan} đoạn`,`${doan} passage${doan===1?"":"s"}`,`${doan} 段`]))}</div><div class="lock"><b>${esc(T("lockL"))}:</b> ${esc(khoa)}</div><div class="mau" aria-hidden="true">${mau.map(m=>`<i style="background:${m}"></i>`).join("")}</div>${co?`<div class="nghes">${VOICES.map(z=>[z[0],L(["Nghe","Listen","聆聽"])+" "+({vi:"VI",zh:"中",en:"EN"})[z[0]]]).filter(z=>M.document.querySelector(`[data-nghe3="vai:${id}:${z[0]}"]`)).map(z=>`<button type="button" class="nghe" data-nghe="vai:${id}:${z[0]}">▸ ${esc(z[1])}</button>`).join("")}</div>`:""}</div></div>`}).join("");
  $("#epList").innerHTML=Array.from({length:20},(_,i)=>{const H=J.hoi.filter(h=>h.hoi===i+1),c=HM.get(DC.CHINH[i+1]),t=Math.max(...H.map(h=>(nhan(h.id)||[0])[0])),s=t>=16?3:t?2:1;
   return `<div class="ep"><span class="no">${i+1}</span><div><b>${esc(dt(c.ten))}</b><p>${H.map(h=>`<a href="#studio" data-quay="${h.id}">${esc(dt(h.ten))}</a>`).join(" · ")}</p></div><span class="sev s${s}" title="${t?t+"+":esc(L(["Mọi tuổi","All ages","全齡"]))}" aria-label="${s}/3"><i></i><i></i><i></i></span></div>`}).join("");
  $("#setNotes").innerHTML=[...M.document.querySelectorAll("#bb_boid tr")].map(r=>`<li><b>${esc(r.querySelector("th").textContent)}</b>: ${esc(r.querySelector("td").textContent)}</li>`).join("");
@@ -351,7 +351,7 @@ function renderAll(){
 /* ---------- chạy đội agent thật ---------- */
 const them=(ai,s)=>{nk.push([ai,s]);renderAgents()};
 function datCong(c,chu){
- cong=c;const g=$("#gate");g.classList.toggle("on",!!c);if(!c){datCong.daCuon=false;renderAgents();return}
+ cong=c;const g=$("#gate");g.classList.toggle("on",!!c);if(!c){datCong.daCuon=false;if($("#gateSua"))$("#gateSua").hidden=true;renderAgents();return}
  $("#gateDs").innerHTML="";
  if(c==="A"){const {c:canh,h,b}=K.dangDuyet;$("#gateMsg").textContent=T("gateA")+" "+cau3([tenHoi(h.hoi)+L([", ",", ","："])+dt(h.ten),phut(canh.dai),L(["Giọng ","Voice: ","配音："])+L(VOICES.find(q=>q[0]===b)[1]).replace(/^T/,"t"),canh.nguoi.map(tenNv).join(L([", ",", ","、"]))]);$("#gateDs").innerHTML=canh.chu.map(z=>`<li>${esc([].concat(z[lang]||z.vi).join(" "))} <small>${esc(tenNv(z.ai))}</small></li>`).join("")}
  else $("#gateMsg").textContent=chu||datCong.B||T("gateB");
@@ -406,10 +406,17 @@ $("#approve").addEventListener("click",()=>{
  if(cong==="A"){const b=mi("duyet").querySelector("[data-d=ok]");datCong("");if(b)b.click()}
  else if(cong==="B"){datCong("");tt=AGENTS.map((_,i)=>({...(tt[i]||{}),t:"done"}));them("Production Packager",T("doneLog"));renderKpis();toast(T("doneLog"))}
 });
-$("#revise").addEventListener("click",()=>{
- if(cong==="A"){const b=mi("duyet").querySelector("[data-d=khac]");datCong("");if(b)b.click()}
- else if(cong==="B"&&lanCuoi){datCong("");quay(lanCuoi.cau,lanCuoi)}
-});
+/* Yêu cầu sửa: mở ô chữ cho người duyệt gõ. Có chữ thì đội lập lại kế hoạch theo lời ấy, để trống thì dựng cách khác */
+const suaDong=()=>{$("#gateSua").hidden=true;$("#revise").setAttribute("aria-expanded","false")};
+$("#revise").addEventListener("click",()=>{const o=$("#gateSua"),mo=o.hidden;if(!mo)return suaDong();
+ o.querySelector("label").textContent=T("suaH");$("#suaChu").placeholder=T("suaV");o.querySelector("p").textContent=T("suaK");o.querySelector("button").textContent=T("suaG");o.hidden=false;$("#revise").setAttribute("aria-expanded","true");$("#suaChu").focus({preventScroll:true});o.scrollIntoView({behavior:"smooth",block:"nearest"})});
+$("#gateSua").addEventListener("submit",async e=>{e.preventDefault();const y=$("#suaChu").value.trim().replace(/\s+/g," "),c0=cong,dai=c0==="A"?K.dangDuyet.c.dai:c0==="B"&&K.phimCuoi&&K.phimCuoi.canh?K.phimCuoi.canh.dai:0;if(!c0||!lanCuoi)return;suaDong();$("#suaChu").value="";
+ if(!y){if(c0==="A"){const b=mi("duyet").querySelector("[data-d=khac]");datCong("");if(b)b.click()}else{datCong("");quay(lanCuoi.cau,lanCuoi)}return}
+ /* ngắn hơn, dài hơn: đổi thành số giây cụ thể; nêu đoạn khác thì theo đoạn mới, không thì giữ đoạn đang duyệt */
+ const ngan=/ngắn|rút gọn|shorter|brief|短/i.test(y),daiHon=/dài hơn|thêm câu|longer|extend|長一|长一|加長/i.test(y),so=/\d{1,3}\s*(giây|giay|phút|phut|sec|秒|分)/i.test(y),g=so||!dai?"":ngan?Math.max(10,Math.round(dai*.6)):daiHon?Math.min(90,Math.round(dai*1.5)):"",khac=DC.tim(y),doi=!khac.la&&/^(đúng tên|câu thơ|câu \d|theo người)/.test(khac.ly||""),goc=doi?"":(c0==="A"?K.dangDuyet.h:K.phimCuoi.canh.hoi).ten;
+ const lenh=[goc,y,g?g+" giây":""].filter(Boolean).join(", "),ghi=[["Showrunner",L([`Người duyệt yêu cầu: “${y}”. Lập lại kế hoạch${g?`, dài chừng ${g} giây`:""}.`,`The reviewer asks: “${y}”. Planning again${g?`, about ${g} seconds`:""}.`,`審核人要求：「${y}」。重新編排${g?`，約 ${g} 秒`:""}。`])]];
+ if(c0==="A"){const b=mi("duyet").querySelector("[data-d=thoi]");datCong("");if(b)b.click();for(let i=0;i<60&&dang;i++)await new Promise(r=>setTimeout(r,100))}else datCong("");
+ $("#prompt").value=lenh;quay(lenh,{dau:ghi})});
 const dungLai=()=>{if(!dang)return;if(cong==="A"){const b=mi("duyet").querySelector("[data-d=thoi]");if(b)b.click()}else mi("goc_dung").click()};
 $("#dung").addEventListener("click",dungLai);
 $("#quayLai").addEventListener("click",()=>{if(lanCuoi)quay(lanCuoi.cau,lanCuoi)});

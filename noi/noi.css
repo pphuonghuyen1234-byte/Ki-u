@@ -79,3 +79,10 @@
 @media(max-width:860px){.bztinh,.bz2,.mcthu{grid-template-columns:1fr}.bzo{grid-template-columns:1fr}}
 @media(max-width:700px){header.top .bar{padding:8px 16px;gap:4px 8px}header.top .mini{order:1;margin-left:auto}header.top .mini button{min-width:40px;padding:0 8px}header.top nav.tabs{order:2;flex:1 0 100%;margin-inline:-8px}header.top .brand b{font-size:18px}header.top .brand i{width:32px;height:32px}}
 @media(max-width:560px){.ep .acts{grid-column:1/-1}.tomt .btn{width:100%}}
+
+#gateSua{margin-top:12px;display:grid;gap:8px}
+#gateSua[hidden]{display:none}
+#gateSua label{font-weight:600;font-size:14px}
+#gateSua textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.5;padding:10px 12px;border:1px solid var(--line,#cdbf9f);border-radius:10px;background:var(--paper,#fffdf7);color:inherit;resize:vertical}
+#gateSua p{margin:0;font-size:13px;color:var(--mute)}
+#gateSua .btn{justify-self:start}
