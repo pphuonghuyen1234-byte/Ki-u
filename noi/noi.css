@@ -97,3 +97,12 @@
 #choQuay:focus-visible{outline:3px solid #b5495b;outline-offset:2px}
 .pic canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
 #choQuay span[hidden]{display:none}
+/* mục đích và dự kiến chi phí */
+.bzmd{margin-bottom:26px}
+.bzmd>p{max-width:68ch;margin:6px 0 10px}
+#v-business .bzpp{max-width:68ch;margin:0 0 12px;color:var(--mute)}
+#bzCp a{color:var(--jade)}
+#bzCp td:nth-child(2),#bzCp td:nth-child(3){white-space:nowrap}
+.bztong{margin:14px 0 26px}
+.bztong b{font-size:clamp(28px,3.4vw,40px)}
+@media(max-width:700px){#bzCp td:nth-child(2),#bzCp td:nth-child(3){white-space:normal}}
