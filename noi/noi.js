@@ -567,20 +567,29 @@ function crane(c,f){
  c.strokeStyle="#b8a27a";c.lineWidth=2.2;c.beginPath();c.moveTo(70,-22);c.lineTo(88,-19);c.stroke();
  wing(c,f,"#fffdf8","#e6ddcb",false);
 }
-function swallow(c,f){c.globalAlpha=BA;c.strokeStyle="rgba(46,70,68,.62)";c.lineCap="round";c.lineWidth=2.6;const y=-9*f;
- c.beginPath();c.moveTo(-17,y);c.quadraticCurveTo(-8,-3+y*.2,0,0);c.quadraticCurveTo(8,-3+y*.2,17,y);c.stroke();
- c.fillStyle="rgba(46,70,68,.7)";c.beginPath();c.ellipse(0,1,3.2,5,0,0,7);c.fill();c.lineWidth=1.4;c.beginPath();c.moveTo(-1,5);c.lineTo(-3,11);c.moveTo(1,5);c.lineTo(3,11);c.stroke()}
+/* én nhìn nghiêng: mỏ ở phía trước (+x), đuôi chẻ kéo sau; f từ -1 (cánh hạ) tới 1 (cánh giương) */
+function swallow(c,f){
+ const u=f*.82+.2,canh=(x0,dai,lui,mau)=>{const y=-dai*u,x=x0-lui-4*(1-Math.abs(u));c.fillStyle=mau;c.beginPath();c.moveTo(x0+5,-2.2);c.quadraticCurveTo(x0+5,y*.62-2,x,y);c.quadraticCurveTo(x0-4,y*.42,x0-8,.6);c.closePath();c.fill()};
+ c.lineCap="round";c.lineJoin="round";c.globalAlpha=.55*BA;canh(5,23,9,"#5f7f7b");c.globalAlpha=.86*BA;
+ c.fillStyle="#2f4b49";c.beginPath();c.moveTo(-9,-1.6);c.quadraticCurveTo(-20,-3.4,-33,-6.5);c.quadraticCurveTo(-22,-.6,-15,.6);c.quadraticCurveTo(-22,2.6,-31,6.2);c.quadraticCurveTo(-18,4.6,-8,2.6);c.closePath();c.fill();
+ c.beginPath();c.moveTo(20,-.9);c.quadraticCurveTo(16.5,-2.4,14.6,-3.6);c.quadraticCurveTo(9,-6.2,1,-4);c.quadraticCurveTo(-7,-2.4,-12,0);c.quadraticCurveTo(-4,4.6,5,4);c.quadraticCurveTo(13,3.2,15.6,.4);c.closePath();c.fill();
+ c.fillStyle="#f1e9da";c.beginPath();c.moveTo(11,2.1);c.quadraticCurveTo(4,4.9,-9,1.7);c.quadraticCurveTo(1,2.3,11,2.1);c.closePath();c.fill();
+ c.fillStyle="#b4553f";c.beginPath();c.ellipse(13.4,.2,2.3,1.5,-.25,0,7);c.fill();
+ canh(1,27,13,"#3b5a57");c.globalAlpha=BA;
+}
 function spawn(dt){
  clock+=dt;
  if(clock>nextCrane){craneDir*=-1;const s=W<700?.5:.62+Math.random()*.35;B.push({k:"c",dir:craneDir,x:craneDir>0?-140:W+140,y0:H*(.1+Math.random()*.25),v:W*(.045+Math.random()*.02),s,ph:Math.random()*6,fs:2.1,off:Math.random()*6});nextCrane=clock+10+Math.random()*7}
- if(clock>nextFlock){const d=Math.random()<.5?1:-1,n=W<700?2+(Math.random()*2|0):3+(Math.random()*3|0),y0=H*(W<700?.04+Math.random()*.06:.12+Math.random()*.3),s=W<700?.85+Math.random()*.3:.55+Math.random()*.45;for(let i=0;i<n;i++)B.push({k:"s",dir:d,x:(d>0?-40:W+40)-d*i*(26+Math.random()*18),y0:y0+(i%2?1:-1)*i*9,v:W*(.08+Math.random()*.02),s:s*(.8+Math.random()*.4),ph:Math.random()*6,fs:9+Math.random()*3,off:Math.random()*6});nextFlock=clock+(W<700?14:8)+Math.random()*6}
+ if(clock>nextFlock){const d=Math.random()<.5?1:-1,n=W<700?2+(Math.random()*2|0):3+(Math.random()*3|0),y0=H*(W<700?.04+Math.random()*.06:.12+Math.random()*.3),s=W<700?.85+Math.random()*.3:.55+Math.random()*.45;for(let i=0;i<n;i++)B.push({k:"s",dir:d,x:(d>0?-40:W+40)-d*i*(44+Math.random()*26),y0:y0+(i%2?1:-1)*i*11,v:W*(.08+Math.random()*.02),s:s*(.8+Math.random()*.4),ph:Math.random()*6,fs:9+Math.random()*3,off:Math.random()*6});nextFlock=clock+(W<700?14:8)+Math.random()*6}
 }
 function drawBirds(dt){
  for(const b of B){b.x+=b.dir*b.v*dt;b.ph+=b.fs*dt;b.off+=dt}
  B=B.filter(b=>b.x>-260&&b.x<W+260);
- for(const b of B){const glide=b.k==="c"?.6+.4*Math.sin(b.off*.35):1,f=b.k==="c"?.12+Math.sin(b.ph)*.85*glide:Math.sin(b.ph)*glide,y=b.y0+Math.sin(b.off*.5)*H*.025-(b.k==="c"?Math.sin(b.ph)*2:0);
+ for(const b of B){const hac=b.k==="c",glide=hac?.6+.4*Math.sin(b.off*.35):Math.max(0,Math.min(1,.5+1.6*Math.sin(b.off*1.15))),f=hac?.12+Math.sin(b.ph)*.85*glide:Math.sin(b.ph)*glide+.22*(1-glide);
+  /* đường lượn và độ dốc của nó: thân nghiêng đúng theo hướng đang bay */
+  const w=hac?.5:1.25,bien=H*(hac?.025:.02),y=b.y0+Math.sin(b.off*w)*bien-(hac?Math.sin(b.ph)*2:0),doc=Math.atan2(Math.cos(b.off*w)*w*bien,b.v)*(hac?.8:1),co=Math.cos(doc)*b.s*rr,si=Math.sin(doc)*b.s*rr;
   BA=Math.max(0,Math.min(1,(Math.min(b.x,W-b.x)-40)/(W*.12)));if(BA<=0)continue;
-  cx.setTransform(b.dir*b.s*rr,0,0,b.s*rr,b.x*rr,y*rr);if(b.k==="c")crane(cx,f);else swallow(cx,f)}
+  cx.setTransform(b.dir*co,si,-b.dir*si,co,b.x*rr,y*rr);if(hac)crane(cx,f);else swallow(cx,f)}
  cx.globalAlpha=1;
 }
 
