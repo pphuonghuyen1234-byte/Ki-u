@@ -86,3 +86,5 @@
 #gateSua textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.5;padding:10px 12px;border:1px solid var(--line,#cdbf9f);border-radius:10px;background:var(--paper,#fffdf7);color:inherit;resize:vertical}
 #gateSua p{margin:0;font-size:13px;color:var(--mute)}
 #gateSua .btn{justify-self:start}
+.dungd{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:15px;min-height:32px;cursor:pointer}
+.dungd input{width:20px;height:20px;accent-color:#3a6b46;flex:none}

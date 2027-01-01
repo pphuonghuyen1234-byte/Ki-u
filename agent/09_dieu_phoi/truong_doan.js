@@ -1,8 +1,10 @@
+/* Từ 1/1/2027 trang không dùng mô hình ngôn ngữ ngoài: Trưởng đoàn đọc câu lệnh bằng luật của đội và tự gọi công cụ ngay trong trình duyệt.
+   Phần nối mô hình dưới đây để nguyên nhưng tắt; chỉ chạy khi K.dungMoHinh = true. */
 /* truong_doan.js: nối trang với agent Trưởng đoàn trên máy chủ (api/truong_doan.mjs), nơi mô hình ngôn ngữ lớn đọc câu lệnh và lập kế hoạch.
    Không có mạng, chưa gắn khóa, hết lượt hay trả lời chậm thì trả về null, đội tự đọc bằng luật có sẵn như cũ. */
 (function (g) {
   const K = g.KIEU, DC = K && K.dungCanh; if (!DC) return; const mang = /^https?:$/.test(g.location ? location.protocol : ''), NHO = new Map(), MAY_CHU = '/api/truong_doan'; let co = null;
-  const hoi = async () => { if (co !== null) return co; if (!mang) return (co = false); try { const r = await fetch(MAY_CHU, { signal: AbortSignal.timeout(6000) }); co = r.ok && (await r.json()).co === true; } catch { co = false; } return co; };
+  K.dungMoHinh = K.dungMoHinh || false; const hoi = async () => { if (!K.dungMoHinh) return false; if (co !== null) return co; if (!mang) return (co = false); try { const r = await fetch(MAY_CHU, { signal: AbortSignal.timeout(6000) }); co = r.ok && (await r.json()).co === true; } catch { co = false; } return co; };
   /* luật kiểm lại mô hình: người xem nói rõ số hồi hoặc chép đúng câu thơ thì mô hình không được chọn khác */
   const hop = (k, q, cau) => { const h = DC.HOI.find(z => z.id === k.id); if (!h) return null; const so = DC.soHoi(cau); if (so && h.hoi !== so) return null; if (q && q.cau && !(q.cau >= h.a && q.cau <= h.b) && q.hoi && q.hoi.id !== h.id) return null; return h; };
   K.truongDoan = async (cau, ghi) => { const c = String(cau || '').trim(); if (!c || c.length > 300 || !(await hoi())) return null; if (NHO.has(c)) return NHO.get(c); let r, j; try { r = await fetch(MAY_CHU, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cau: c }), signal: AbortSignal.timeout(15000) }); j = await r.json(); } catch { ghi('Trưởng đoàn', 'Mô hình ngôn ngữ trả lời chậm, đội đọc câu lệnh bằng luật có sẵn.', 'nhe'); return null; }
