@@ -126,3 +126,6 @@
 .hanger .rod.bot{z-index:3}
 .hanger .tassel,.hanger.closing .tassel{animation:tas 4.5s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){.hanger .sheet{clip-path:none}.hanger .tassel{animation:none}}
+
+/* lời giản thể đứng dưới lời phồn thể ở trang Phụ đề */
+.tline .zhs{margin-top:8px;opacity:.82}.tline .zhs small{font:600 11px/1.4 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:.02em}
