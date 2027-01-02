@@ -506,9 +506,20 @@ $("#exps").addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(
 $("#taiHet").addEventListener("click",async e=>{if(!K)return;const b=e.currentTarget;b.disabled=true;datXuat();try{const L1=await K.xuat.caBo();toast(L([`Đã gói ${L1.length} tệp`,`Packed ${L1.length} files`,`已打包 ${L1.length} 個檔案`]))}catch(x){toast(String(x.message||x))}b.disabled=false});
 $$("[data-lang]").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.lang;try{localStorage.setItem("kieu-lang",lang)}catch(e){}renderAll()}));
 /* bìa hiện xong mới nạp bộ máy, để bìa mở nhanh; bấm vào studio thì nạp ngay */
-addEventListener("load",()=>setTimeout(moMay,location.hash.length>1?0:1200));$("#enterBtn").addEventListener("click",moMay);
+addEventListener("load",()=>setTimeout(moMay,location.hash.length>1?0:3600));$("#enterBtn").addEventListener("click",moMay);
 
 /* ---------- routing: cover <-> studio ---------- */
+/* cuộn giấy treo: trục trên đứng yên, trục dưới lăn xuống và giấy lộ ra theo đúng mép trục.
+   Khe che, tờ giấy và trục dưới chỉ dùng phép dời với cùng nhịp, nên trình duyệt chạy chúng trên cùng một lớp: máy bận tới đâu ba thứ cũng không tách rời nhau */
+function cuonGiay(mo){
+ const hg=$(".hanger"),to=hg&&hg.querySelector(".sheet"),bot=hg&&hg.querySelector(".rod.bot");if(!to||!bot||!to.animate)return;
+ let khe=to.parentElement;if(!khe.classList.contains("khe")){khe=document.createElement("div");khe.className="khe";to.before(khe);khe.append(to)}
+ hg.classList.add("san");for(const e of [khe,to,bot])e.getAnimations().forEach(a=>{if(a.id==="cuon")a.cancel()});
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const h=khe.offsetHeight,o=mo?{duration:Math.min(2400,1100+h*1.6),delay:250,easing:"cubic-bezier(.45,0,.2,1)",fill:"both"}:{duration:820,easing:"cubic-bezier(.6,0,.3,1)",fill:"both"},ch=(e,d)=>{const k=[{transform:`translate3d(0,${d}px,0)`},{transform:"translate3d(0,0,0)"}],a=e.animate(mo?k:k.reverse(),o);a.id="cuon";if(mo)a.onfinish=()=>a.cancel()};
+ ch(khe,-h);ch(to,h);ch(bot,-h);
+}
+Promise.race([document.fonts?document.fonts.ready:0,new Promise(r=>setTimeout(r,900))]).then(()=>{const hg=$(".hanger");if(hg&&!hg.classList.contains("closing"))cuonGiay(true)});
 const VIEWS=["studio","bible","storyboard","translation","compliance","rights","export","business"];
 const cover=$("#cover");let coverTimer=0;
 function hideCover(instant){
@@ -517,7 +528,7 @@ function hideCover(instant){
  cover.classList.add("gone");coverTimer=setTimeout(()=>{cover.classList.add("off");cover.style.display="none"},1150);
 }
 function showCover(){
- {const hg=$(".hanger");if(hg&&hg.classList.contains("closing")){hg.classList.remove("closing");[hg.querySelector(".sheet"),...hg.querySelectorAll(".rod,.tassel")].forEach(el=>{el.style.animation="none";void el.offsetWidth;el.style.animation=""})}}
+ {const hg=$(".hanger");if(hg&&hg.classList.contains("closing")){hg.classList.remove("closing");cuonGiay(true)}}
  clearTimeout(coverTimer);cover.style.display="";cover.classList.remove("off");
  void cover.offsetWidth;cover.classList.remove("gone");startPetals();
 }
@@ -532,7 +543,7 @@ function route(first){
   window.scrollTo(0,0);
  }else showCover();
 }
-$("#enterBtn").addEventListener("click",()=>{const hg=$(".hanger");if(still||hg.classList.contains("closing")){location.hash="studio";return}hg.classList.add("closing");setTimeout(()=>{location.hash="studio"},950)});
+$("#enterBtn").addEventListener("click",()=>{const hg=$(".hanger");if(still||hg.classList.contains("closing")){location.hash="studio";return}hg.classList.add("closing");cuonGiay(false);setTimeout(()=>{location.hash="studio"},900)});
 $("#toCover").addEventListener("click",()=>{history.pushState(null,"",location.pathname+location.search);route()});
 $("#toStudio").addEventListener("click",()=>{location.hash="studio"});
 addEventListener("hashchange",()=>route());
@@ -699,5 +710,3 @@ if(still)frame(0,0);else startPetals();
 {const hg=$(".hanger"),sh=$(".sheet");const setH=()=>hg.style.setProperty("--sh",sh.offsetHeight+"px");setH();addEventListener("resize",setH)}
 renderAll();route(true);
 }
-/* soi kiểu trang bìa: chỉ chạy khi mở trang với ?kieu=cuon */
-if(location.search==="?kieu=cuon"){const r=[];for(const s of document.styleSheets){try{for(const c of s.cssRules)if(/hanger|sheet|\.rod|tassel|#cover|\.paper/.test(c.cssText))r.push(c.cssText)}catch(e){}}const h=document.querySelector(".hanger"),p=document.createElement("pre");p.textContent=r.join("\n")+"\n====\n"+(h?h.outerHTML.slice(0,2500):"");p.style.cssText="position:relative;z-index:99;background:#fff";document.body.innerHTML="";document.body.append(p)}

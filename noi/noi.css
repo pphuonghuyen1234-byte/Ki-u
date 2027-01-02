@@ -116,3 +116,13 @@
 .banChon img{width:46px;height:84px;object-fit:cover;object-position:50% 12%;border-radius:8px;background:#fff;flex:none}
 .banChon span{min-width:0}.banChon b{display:block;line-height:1.25}.banChon small{display:block;font-size:12.5px;line-height:1.35;color:var(--mute);margin-top:2px}
 .banChon .b1{margin:0;font-size:14px;color:var(--mute)}.banChon .b1 b{display:inline;color:var(--ink,inherit)}
+/* cuộn giấy trang bìa: xem cuonGiay trong noi.js */
+.hanger .khe{overflow:hidden;margin:0 9.6%}
+.hanger .sheet,.hanger.closing .sheet{animation:none;clip-path:inset(0 0 100% 0)}
+.hanger.san .sheet,.hanger.san.closing .sheet{clip-path:none}
+.hanger .khe .sheet{margin:0}
+.hanger .rod.top,.hanger .rod.bot,.hanger.closing .rod.top,.hanger.closing .rod.bot{animation:none}
+.hanger:not(.san) .rod.bot{visibility:hidden}
+.hanger .rod.bot{z-index:3}
+.hanger .tassel,.hanger.closing .tassel{animation:tas 4.5s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.hanger .sheet{clip-path:none}.hanger .tassel{animation:none}}
