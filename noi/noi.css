@@ -129,3 +129,18 @@
 
 /* lời giản thể đứng dưới lời phồn thể ở trang Phụ đề */
 .tline .zhs{margin-top:8px;opacity:.82}.tline .zhs small{font:600 11px/1.4 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:.02em}
+
+/* thanh thu nhỏ ở ô Yêu cầu sáng tác: chỉ để ô nhập lệnh, bấm mới mở các tùy chỉnh */
+.them{margin:14px 0 16px;border:1px solid var(--line);border-radius:12px}
+.them summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;padding:10px 14px;min-height:48px;border-radius:12px;-webkit-tap-highlight-color:transparent}
+.them summary::-webkit-details-marker{display:none}
+.them summary:focus-visible{outline:3px solid #b5495b;outline-offset:2px}
+.them summary b{font-weight:600;font-size:16px;color:var(--jade)}
+.them summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--jade);border-bottom:2px solid var(--jade);transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+.them summary small{grid-column:1/-1;font-size:13.5px;line-height:1.45;color:var(--mute)}
+.them summary b span+span,.them[open] summary b span:first-child,.them[open] summary small{display:none}
+.them[open] summary b span+span{display:inline}
+.them[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.them>div{padding:2px 14px 12px}
+@media(max-width:700px){#goiy{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}#goiy::-webkit-scrollbar{display:none}#goiy .chip{flex:none}}
+@media (prefers-reduced-motion:reduce){.them summary::after{transition:none}}

@@ -31,6 +31,8 @@
  const tien=q("#agents").closest(".card"),cot=document.createElement("div");cot.className="cotphai";tien.replaceWith(cot);
  them("beforeend",cot,`<div class="card" id="manchieu"><h3 data-i="outH"></h3><div class="man"><video id="phim" controls playsinline preload="metadata"></video><canvas id="xem" width="960" height="540" hidden></canvas><button type="button" id="choQuay" hidden><canvas width="960" height="540"></canvas><span><i aria-hidden="true"></i><b></b></span></button></div><div class="tranhra" id="tranhRa" hidden></div><div class="tien" id="tien" hidden><div><i></i></div><span></span></div><p class="phimt" id="phimT"></p><div class="acts" id="nutPhim"><a class="btn" id="taiPhim" data-i="taiPhim" hidden></a><button class="btn" id="quayDoan" type="button" data-i="quayDoan" hidden></button><button class="btn ghost" id="quayLai" type="button" data-i="quayLai" hidden></button><button class="btn ghost" id="dung" type="button" data-i="dung" hidden></button></div><h3 id="tapH" class="taph" hidden></h3><div class="eps" id="cacTap"></div></div>`);
  cot.append(tien);q("#nutPhim").before(q("#gate"));q("#gateMsg").setAttribute("role","status");them("afterend",q("#gateMsg"),`<ol id="gateDs"></ol>`);q("#runBtn").parentElement.insertAdjacentHTML("beforebegin",`<label class="dungd"><input type="checkbox" id="dungDuyet"> <span data-i="dungH"></span></label>`);q("#gate").insertAdjacentHTML("beforeend",`<form id="gateSua" hidden><label for="suaChu"></label><textarea id="suaChu" rows="2" maxlength="300"></textarea><p></p><button class="btn" type="submit"></button></form>`);
+ /* thanh thu nhỏ: chỉ để ô nhập lệnh, các tùy chỉnh khác mở ra khi cần */
+ {const nutChay=q("#runBtn").closest(".acts"),hop=document.createElement("details");hop.className="them";hop.id="themTuy";hop.innerHTML=`<summary><b><span data-i="themMo"></span><span data-i="themThu"></span></b><small id="themTom"></small></summary><div></div>`;let e=khoi.nextElementSibling;while(e&&e!==nutChay){const n=e.nextElementSibling;if(e.id!=="goiy")hop.lastElementChild.append(e);e=n}nutChay.before(hop)}
  /* các mục khác */
  q("#annToggle").closest("label").before(document.createRange().createContextualFragment(chonDoan("chonDich")));
  them("afterend",q("#cRule"),`<div class="card" style="margin-top:20px"><h3 data-i="luatH"></h3><ul class="notes" id="cLuat"></ul></div>`);
@@ -110,7 +112,7 @@ quayLai:["Dựng cách khác", "Try another version", "換一種拍法"],
 quayDoan:["Quay đoạn này", "Film this passage", "拍攝此段"],
 dung:["Dừng", "Stop", "停止"],
 bVoice:["Giọng nói", "Voice", "配音"],
-bSub:["Phụ đề", "Subtitles", "字幕"],
+bSub:["Phụ đề", "Subtitles", "字幕"],themMo:["Xem thêm tùy chỉnh","More options","更多設定"],themThu:["Thu gọn","Show less","收起設定"],
 chonD:["Chọn đoạn", "Passage", "選擇段落"],
 rieng:["Mọi việc chạy ngay trong trình duyệt của bạn, câu lệnh không gửi đi đâu. Hình và giọng do AI tạo.", "Everything runs in your own browser; your brief is not sent anywhere. Pictures and voices are AI-made.", "全程在你的瀏覽器內運行，指令不會外傳。畫面與配音由 AI 生成。"],khongGl:["Trình duyệt này đang tắt phần đồ họa (WebGL2) nên đội chưa vẽ được. Hãy bật tăng tốc phần cứng trong cài đặt trình duyệt, hoặc mở trang bằng Chrome, Edge, Safari bản mới.","Graphics (WebGL2) are switched off in this browser, so the agents cannot draw. Turn on hardware acceleration in the browser settings, or open the page in a recent Chrome, Edge or Safari.","此瀏覽器已停用圖形功能（WebGL2），智能體無法繪製。請在瀏覽器設定開啟硬體加速，或使用新版 Chrome、Edge、Safari。"],dungH:["Dừng cho tôi duyệt từng chặng","Pause for my approval at each stage","每個階段暫停供我審核"],
 daDung:["Đã dừng, chưa có phim mới.","Stopped. No new film yet.","已停止，尚無新片。"],
@@ -242,6 +244,12 @@ function renderBrief(){
  chon(g,giongBan(),ban()==="kv"&&lang==="vi"?"zh":lang);chon(d,SUBS,lang);
  $("#mkts").innerHTML=MARKETS.map(([id,n])=>`<button type="button" class="chip" data-m="${id}" aria-pressed="${mkSel.has(id)}">${esc(L(n))}</button>`).join("");
  $("#goiy").innerHTML=GOIY.map(z=>`<button type="button" class="chip" data-goiy>${esc(doiTen(L(z)))}</button>`).join("");
+ tomThem();
+}
+/* dòng tóm tắt dưới thanh thu nhỏ: đang chọn gì */
+function tomThem(){
+ const c=i=>{const o=$(i);return o&&o.selectedOptions[0]?o.selectedOptions[0].textContent.trim():""},n=Math.max(1,+$("#eps").value||6),t=s=>lang==="vi"?s.charAt(0).toLowerCase()+s.slice(1):s;
+ $("#themTom").textContent=[c("#fmt"),L([n+" tập",n+(n===1?" episode":" episodes"),n+"集"]),MARKETS.filter(z=>mkSel.has(z[0])).map(z=>L(z[1])).join(L([", ",", ","、"])),c("#age"),L(["giọng ","voice: ","配音："])+t(c("#giong")),L(["phụ đề ","subtitles: ","字幕："])+t(c("#phude"))].filter(Boolean).join(" · ");
 }
 function renderAgents(){
  $("#agents").innerHTML=AGENTS.map(([n,r],i)=>{const s=ST(i),z=tt[i];return `<li class="agent ${s==="gate"?"wait":s}"><span class="n">${i===0?"◎":i}</span><div><b>${esc(n)}</b><small>${esc(z&&z.s?z.s:L(r))}</small></div><span class="st">${esc(T(NUT_TT[s]))}</span></li>`}).join("");
@@ -473,6 +481,7 @@ async function nhanLenh(){
  return h&&tapPhim[k].id===h.id?quay(cau,{dau}):quay(HM.get(tapPhim[0].id).ten,{thang:true,dau});
 }
 $("#brief").addEventListener("submit",e=>{e.preventDefault();nhanLenh()});
+for(const k of ["change","input","click"])$("#brief").addEventListener(k,()=>setTimeout(tomThem));
 $("#approve").addEventListener("click",()=>{
  if(cong==="A"){const b=mi("duyet").querySelector("[data-d=ok]");datCong("");if(b)b.click()}
  else if(cong==="B"){datCong("");tt=AGENTS.map((_,i)=>({...(tt[i]||{}),t:"done"}));them("Production Packager",T("doneLog"));renderKpis();toast(T("doneLog"))}
