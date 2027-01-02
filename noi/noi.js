@@ -281,7 +281,7 @@ function chieuMoi(){
  const z=ketQua,v=$("#phim");$("#xem").hidden=true;$("#choQuay").hidden=true;$("#tranhRa").hidden=z.loai!=="tranh";v.hidden=z.loai==="tranh";
  if(z.loai==="tranh")$("#tranhRa").innerHTML=z.trang.map((u,i)=>`<img src="${u}" alt="${L(["Trang","Page","頁"])} ${i+1}">`).join("");
  else{v.innerHTML="";v.onerror=null;if(z.bia)v.poster=z.bia;else v.removeAttribute("poster");v.src=z.url;v.play().catch(()=>{})}
- $("#phimT").textContent=z.nhan;const a=$("#taiPhim");a.href=z.url;a.download=z.ten;a.hidden=false;$("#quayLai").hidden=false;$("#quayDoan").hidden=true;
+ $("#phimT").textContent=z.nhan;const a=$("#taiPhim");a.href=z.url;a.download=String(z.ten||"").replace(/_/g," ");a.hidden=false;$("#quayLai").hidden=false;$("#quayDoan").hidden=true;
 }
 /* cả truyện chia thành N tập */
 function chiaTap(n,tuoi){
@@ -519,7 +519,7 @@ document.addEventListener("click",e=>{
  const n=e.target.closest("[data-nghe]");if(n&&K)nghe(n.dataset.nghe);
 });
 /* tải hồ sơ */
-const taiVe=(ten,b)=>{const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=ten;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+const taiVe=(ten,b)=>{const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=ten.replace(/_/g," ");document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
 const datXuat=()=>{mi("xh_chon").value=curXuat;const o=mi("xh_ban");if(o)o.value=$("#giong").value||"vi"};
 $("#exps").addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(!b||!K)return;datXuat();const F=K.xuat.chuan(K.xuat.TEP[b.dataset.x][5](K.xuat.goi()));if(F.length===1)taiVe(F[0][0],new Blob([F[0][1]]));else taiVe(F[0][0].replace(/_vi\.srt|\.csv/,"")+".zip",K.xuat.zip(F));toast(F.map(z=>z[0]).join(", "))});
 $("#taiHet").addEventListener("click",async e=>{if(!K)return;const b=e.currentTarget;b.disabled=true;datXuat();try{const L1=await K.xuat.caBo();toast(L([`Đã gói ${L1.length} tệp`,`Packed ${L1.length} files`,`已打包 ${L1.length} 個檔案`]))}catch(x){toast(String(x.message||x))}b.disabled=false});

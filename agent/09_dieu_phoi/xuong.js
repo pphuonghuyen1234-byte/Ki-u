@@ -133,8 +133,8 @@ ${api ? (trongClaude ? `<div class="cb vang"><span>Bấm một nút là đội t
     if (!$('hop').open) $('hop').showModal();
   }
   async function taiVe(ten, blob) {
-    if (trongClaude) { let d = null; try { d = await claude.use('downloads'); } catch { /* không có */ } if (d) try { await d.save({ filename: ten, data: blob }); return true; } catch { /* người xem từ chối */ } return false; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ten; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true;
+    if (trongClaude) { let d = null; try { d = await claude.use('downloads'); } catch { /* không có */ } if (d) try { await d.save({ filename: ten.replace(/_/g, ' '), data: blob }); return true; } catch { /* người xem từ chối */ } return false; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ten.replace(/_/g, ' '); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true;
   }
   async function xuat(k) {
     const p = goiPhim(), ten = k === 'flow' ? `flow_${S.doan}_${S.ban}.json` : `goi_${S.doan}_${S.ban}.${k}`, nd = k === 'md' ? K.raMD(p) : JSON.stringify(k === 'flow' ? p.gg_flow : p, null, 2);
