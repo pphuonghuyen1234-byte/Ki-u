@@ -22,6 +22,8 @@
  document.querySelectorAll(".sample[data-i=sample]").forEach((e,i)=>{if(i)e.dataset.i="thatD"});
  const chonDoan=id=>`<div class="ctrl"><div class="fld" style="margin:0"><label for="${id}" data-i="chonD"></label><select id="${id}"></select></div></div>`;
  /* biểu mẫu: gợi ý câu lệnh, giọng nói, phụ đề */
+ const pr=q("#prompt"),khoi=pr.closest(".fld")||(pr.parentElement.children.length>6?pr:pr.parentElement);
+ for(const e of [khoi,q("#chars"),q("#frames")])if(e)e.insertAdjacentHTML("beforebegin",`<div class="banChon"></div>`);
  q("#prompt").maxLength=300;them("afterend",q("#prompt"),`<div class="chips" id="goiy"></div>`);
  them("beforebegin",q("#runBtn").closest(".acts"),`<div class="row2"><div class="fld"><label for="giong" data-i="bVoice"></label><select id="giong"></select></div><div class="fld"><label for="phude" data-i="bSub"></label><select id="phude"></select></div></div>`);
  them("afterend",q("#runBtn").closest(".acts"),`<p class="rieng" id="mayBao" role="status"></p><p class="rieng" data-i="rieng"></p>`);
@@ -121,7 +123,7 @@ bzS:["Dự án sinh viên, đang thử nghiệm. Chưa có khách trả tiền, 
 bzDoH:["Đội agent rút ngắn khâu nào","What the agents shorten","智能體縮短了哪些環節"],bzD1:["Khâu","Step","環節"],bzD2:["Đo được","Measured","實測"],bzD3:["Người vẫn làm","People still do","仍由人完成"],
 bzDoN:["Đo ngày 1/1/2027 trên một máy không có card đồ họa, câu lệnh: Kim Trọng gặp Thúy Kiều. Phim là bản nháp để duyệt, không thay họa sĩ và diễn viên.","Measured on 1 January 2027 on a machine without a graphics card, with the brief: Kim Trọng meets Thúy Kiều. The film is a draft for review, not a replacement for artists and actors.","2027 年 1 月 1 日於一部沒有獨立顯示卡的電腦實測，指令為「金重初遇翠翹」。成片為供審核的草稿，不取代畫師與演員。"],
 bzTH:["Tính thử cho dự án của bạn","Try your own project","試算你的項目"],bzTP:["Kéo các mức cho khớp dự án. Hai mức cuối là giả định, chưa kiểm chứng với studio thật.","Set the values to match your project. The last two are assumptions, not yet tested with a real studio.","按項目調整數值。最後兩項為假設，尚未經工作室驗證。"],bzTR:["Tiền chuẩn bị có thể đỡ được","Preproduction cost that could be saved","可節省的前期成本"],
-bzMH:["Mục đích của trang web","What this site is for","網站宗旨"],bzM1:["Nhóm chọn chủ đề văn hóa và xây dựng một đội agent AI về Truyện Kiều của Nguyễn Du, cùng nguyên tác Trung Hoa là Kim Vân Kiều truyện.","We chose culture as our theme and built a team of AI agents around Nguyễn Du's The Tale of Kiều and its Chinese source, Jin Yun Qiao Zhuan.","團隊以文化為主題，圍繞阮攸《翹傳》及其中國原著《金雲翹傳》，打造一隊 AI 智能體。"],bzM2:["Nối văn hóa Việt Nam và Trung Hoa qua một câu chuyện chung.","Connect Vietnamese and Chinese culture through one shared story.","以一個共有的故事，連接越南與中國文化。"],bzM3:["Giới thiệu tác phẩm tới bạn bè các nước bằng bốn thứ tiếng.","Introduce the work to friends around the world in four languages.","以四種語言，向各國朋友介紹這部作品。"],bzM4:["Giúp người xem tìm hiểu truyện qua phim hoạt hình ngắn. Gõ yêu cầu, đội agent tự làm phim, lời thoại, hình chuyển động và phụ đề.","Let viewers explore the story through short animated films. Type a request and the agents make the film, dialogue, motion and subtitles.","讓觀眾透過動畫短片認識故事。輸入要求後，智能體即自動製作影片、對白、動畫與字幕。"],
+banH:["Chọn bản truyện","Choose the edition","選擇版本"],bzMH:["Mục đích của trang web","What this site is for","網站宗旨"],bzM1:["Nhóm chọn chủ đề văn hóa và xây dựng một đội agent AI về Truyện Kiều của Nguyễn Du, cùng nguyên tác Trung Hoa là Kim Vân Kiều truyện.","We chose culture as our theme and built a team of AI agents around Nguyễn Du's The Tale of Kiều and its Chinese source, Jin Yun Qiao Zhuan.","團隊以文化為主題，圍繞阮攸《翹傳》及其中國原著《金雲翹傳》，打造一隊 AI 智能體。"],bzM2:["Nối văn hóa Việt Nam và Trung Hoa qua một câu chuyện chung.","Connect Vietnamese and Chinese culture through one shared story.","以一個共有的故事，連接越南與中國文化。"],bzM3:["Giới thiệu tác phẩm tới bạn bè các nước bằng bốn thứ tiếng.","Introduce the work to friends around the world in four languages.","以四種語言，向各國朋友介紹這部作品。"],bzM4:["Giúp người xem tìm hiểu truyện qua phim hoạt hình ngắn. Gõ yêu cầu, đội agent tự làm phim, lời thoại, hình chuyển động và phụ đề.","Let viewers explore the story through short animated films. Type a request and the agents make the film, dialogue, motion and subtitles.","讓觀眾透過動畫短片認識故事。輸入要求後，智能體即自動製作影片、對白、動畫與字幕。"],
 bzVH:["Vì sao studio nhỏ cần","Why small studios need it","小型工作室為何需要"],bzVN:["Hai mức đầu là tiền quỹ dành cho studio làm phim, không phải tiền nhóm đã nhận.","The first two figures are public funds open to film studios, not money we have received.","首兩項為動畫公司可申請的公帑資助，並非本團隊已獲得的款項。"],
 bzPH:["Dự kiến chi phí","Projected costs","預計成本"],bzPP:["Trang đang chạy bằng các gói miễn phí. Bảng này cho biết cần thêm bao nhiêu tiền nếu mở bán.","The site runs on free plans today. This table shows what it would cost to start selling.","網站目前以免費方案運行。下表列出若正式推出所需的額外開支。"],bzP1:["Khoản","Item","項目"],bzP2:["Đang chạy","Today","現時"],bzP3:["Khi mở bán","At launch","推出時"],bzP4:["Cách tính","How we got it","計算方法"],bzPT:["Dự kiến cho năm đầu","First year, projected","首年預計"],bzPN:["Gồm 12 tháng máy chủ, thu giọng và hiệu đính. Chưa gồm phí luật sư và công của nhóm. Tính 1 US$ bằng 7,8 HK$.","Covers 12 months of hosting, voice recording and proofreading. Legal fees and our own time are not included. US$1 is taken as HK$7.8.","包括 12 個月伺服器、重錄配音及校訂。未計律師費與團隊工時。以 1 美元兌 7.8 港元計算。"],
 bzTH2:["Ba bước tiếp theo","Three next steps","下一步"],
@@ -193,8 +195,11 @@ function moMay(){
  })();
 }
 /* chữ do bộ máy sinh ra: đổi sang tiếng đang chọn */
-const dt=s=>{s=String(s??"");if(lang==="vi"||!s||!K)return s;return K.dichTrang.tra(s,lang)||(K.D?K.D(s):s)||s};
-const tenNv=id=>id==="nguoi_ke"?L(["Người kể","Narrator","旁白"]):K.tenNv?K.tenNv(id):DC.TEN[id][0];
+/* bản tiếng Anh của Kim Vân Kiều truyện gọi tên người theo âm Hán; đọc câu lệnh thì đổi ngược lại để tìm đúng đoạn */
+const TENKV=[["Thúy Kiều","Cuiqiao"],["Thúy Vân","Cuiyun"],["Kim Trọng","Jin Zhong"],["Vương Quan","Wang Guan"],["Thúc Sinh","Shu Shou"],["Hoạn Thư","Lady Huan"],["Từ Hải","Xu Hai"],["Mã Giám Sinh","Ma Jiansheng"],["Sở Khanh","Chu Qing"],["Tú Bà","Madam Xiu"],["Giác Duyên","Jueyuan"],["Đạm Tiên","Liu Danxian"],["Bạc Hạnh","Bo Xing"],["Bạc Bà","Madam Bo"],["Hồ Tôn Hiến","Hu Zongxian"],["Mã Kiều","Ma Jiao"],["Tiền Đường","Qiantang"],["Ngưng Bích","Ningbi"],["Kiều","Cuiqiao"],["Vân","Cuiyun"]],
+ enKv=()=>lang==="en"&&banEn==="kv",doiTen=s=>enKv()?TENKV.reduce((t,z)=>t.split(z[0]).join(z[1]),s.replace(/(The )?Tale of Kiều/g,"Jin Yun Qiao Zhuan")):s,tenViet=s=>TENKV.reduce((t,z)=>t.split(z[1]).join(z[0]),s);
+const dt=s=>{s=String(s??"");if(lang==="vi"||!s||!K)return s;return doiTen(K.dichTrang.tra(s,lang)||(K.D?K.D(s):s)||s)};
+const tenNv=id=>id==="nguoi_ke"?L(["Người kể","Narrator","旁白"]):lang==="en"&&banEn==="kv"&&K&&K.giapPhuc.MO_TA_MINH[id]?K.giapPhuc.MO_TA_MINH[id][0]:K.tenNv?K.tenNv(id):DC.TEN[id][0];
 const tenHoi=n=>L([`Hồi ${n}`,`Chapter ${n}`,`第${n}回`]);
 const phut=s=>{s=Math.round(s);const p=Math.floor(s/60),g=s%60;return s<90?L([`${s} giây`,`${s} seconds`,`${s} 秒`]):L([`${p} phút ${g} giây`,`${p} min ${g} s`,`${p} 分 ${g} 秒`])};
 const cau3=A=>A.filter(Boolean).join(L([". ",". ","。"]))+L([".",".","。"]);
@@ -206,6 +211,16 @@ const nghe=ma=>{const b=M.document.createElement("button");b.type="button";b.dat
 
 /* ---------- trạng thái ---------- */
 let mkSel=new Set(["hk","intl"]),cMk=new Set(["hk","intl"]),curEp=4,curDoan="trao_duyen",curPhim="",curDich="trao_duyen",curXuat="trao_duyen";
+/* hai bản truyện: nd là Truyện Kiều của Nguyễn Du, trang phục Việt; kv là 金雲翹傳 của Thanh Tâm Tài Nhân, trang phục nhà Minh.
+   Trang tiếng Việt dùng nd, trang tiếng Trung dùng kv, trang tiếng Anh cho người xem chọn. Đang quay thì giữ nguyên bản đã chọn tới khi xong */
+let banEn="nd",banCu="";try{if(localStorage.getItem("kieu-ban")==="kv")banEn="kv"}catch(e){}
+const ban=()=>lang==="zh"?"kv":lang==="vi"?"nd":banEn,BANS={
+ nd:{ten:["Truyện Kiều","The Tale of Kiều","《翹傳》"],ai:["Nguyễn Du, Việt Nam","Nguyễn Du, Vietnam","阮攸，越南"],ao:["Trang phục Việt, thế kỷ 18","Vietnamese dress, 18th century","越南服飾，十八世紀"]},
+ kv:{ten:["Kim Vân Kiều truyện","Jin Yun Qiao Zhuan 金雲翹傳","《金雲翹傳》"],ai:["Thanh Tâm Tài Nhân, Trung Hoa","Qingxin Cairen, China","青心才人，中國"],ao:["Trang phục nhà Minh, thế kỷ 16","Ming dynasty dress, 16th century","明代嘉靖服飾，十六世紀"]}};
+const anhNv=id=>GOC+"tranh/"+(ban()==="kv"?"minh/":"")+id+".webp",khoBan={};
+function datBan(){if(!K||dang)return;const b=ban();K.banTruyen=b;if(banCu&&banCu!==b){khoBan[banCu]=ketQua?{ketQua,curPhim}:null;const c=khoBan[b];ketQua=c&&c.curPhim===curPhim?c.ketQua:null;if(ketQua)chieuMoi()}banCu=b}
+function renderBan(){document.querySelectorAll(".banChon").forEach(o=>{const b=ban();o.innerHTML=lang==="en"?`<div class="bh" id="banH">${esc(T("banH"))}</div><div class="bds" role="group" aria-labelledby="banH">${["nd","kv"].map(k=>`<button type="button" data-ban="${k}" aria-pressed="${b===k}"${dang?" disabled":""}><img src="${GOC}tranh/${k==="kv"?"minh/":""}thuy_kieu.webp" alt="" loading="lazy"><span><b>${esc(L(BANS[k].ten))}</b><small>${esc(L(BANS[k].ai))}</small><small>${esc(L(BANS[k].ao))}</small></span></button>`).join("")}</div>`:`<p class="b1"><b>${esc(L(BANS[b].ten))}</b> · ${esc(L(BANS[b].ai))} · ${esc(L(BANS[b].ao))}</p>`})}
+document.addEventListener("click",e=>{const n=e.target.closest("[data-ban]");if(!n||dang||lang!=="en")return;banEn=n.dataset.ban;try{localStorage.setItem("kieu-ban",banEn)}catch(x){}const y=n.closest(".view,section");renderAll();const m=(y||document).querySelector(`[data-ban="${banEn}"]`);if(m)m.focus()});
 let dang=false,cong="",tt=[],nk=[],ketQua=null,tapPhim=null,lanCuoi=null,nhip=0,dauVet="",daChay=false;
 const NUT_TT={run:"stRun",done:"stDone",gate:"stGate",q:"stWait"};
 const ST=i=>cong==="B"&&i===7?"gate":cong==="A"&&i===3?"gate":(tt[i]||{}).t||"q";
@@ -219,12 +234,12 @@ function renderStatic(){
 }
 const chon=(o,ds,macDinh)=>{const cu=o.value||macDinh;o.innerHTML=ds.map(([v,n])=>`<option value="${esc(v)}">${esc(L(n))}</option>`).join("");o.value=ds.some(z=>z[0]===cu)?cu:ds[0][0]};
 function renderBrief(){
- const p=$("#prompt");if(!p.dataset.edited)p.value=L(PROMPT);
+ const p=$("#prompt");if(!p.dataset.edited)p.value=doiTen(L(PROMPT));
  chon($("#fmt"),FORMATS.map((f,i)=>[String(i),f[0]]),"0");chon($("#style"),STYLES.map((f,i)=>[String(i),f]),"0");
  const g=$("#giong"),d=$("#phude");if(!g.dataset.edited)g.value="";if(!d.dataset.edited)d.value="";
  chon(g,VOICES,lang);chon(d,SUBS,lang);
  $("#mkts").innerHTML=MARKETS.map(([id,n])=>`<button type="button" class="chip" data-m="${id}" aria-pressed="${mkSel.has(id)}">${esc(L(n))}</button>`).join("");
- $("#goiy").innerHTML=GOIY.map(z=>`<button type="button" class="chip" data-goiy>${esc(L(z))}</button>`).join("");
+ $("#goiy").innerHTML=GOIY.map(z=>`<button type="button" class="chip" data-goiy>${esc(doiTen(L(z)))}</button>`).join("");
 }
 function renderAgents(){
  $("#agents").innerHTML=AGENTS.map(([n,r],i)=>{const s=ST(i),z=tt[i];return `<li class="agent ${s==="gate"?"wait":s}"><span class="n">${i===0?"◎":i}</span><div><b>${esc(n)}</b><small>${esc(z&&z.s?z.s:L(r))}</small></div><span class="st">${esc(T(NUT_TT[s]))}</span></li>`}).join("");
@@ -244,8 +259,8 @@ async function veCanh(h,mocs,xong,con){
   if(dang||!con())return false;F.ve(x,rong,cao);xong(i,cv);await nhuong()}
  return true}
 const canGiua=id=>{const C=DC.bangCanh(DC.banMau(HM.get(id),"vi")),z=C.find(q=>q.ai)||C[0];return z.t0+(z.t1-z.t0)*.5};
-async function veBia(id){if(!veDuoc())return;const o=$("#choQuay canvas"),x=o.getContext("2d"),k="bia:"+id;if(daVe.has(k)){x.drawImage(daVe.get(k),0,0,o.width,o.height);return}
- x.fillStyle="#efe3c8";x.fillRect(0,0,o.width,o.height);try{await veCanh(HM.get(id),[canGiua(id)],(i,cv)=>{const b=document.createElement("canvas");b.width=960;b.height=540;b.getContext("2d").drawImage(cv,0,0,960,540);daVe.set(k,b);if(curPhim===id)x.drawImage(b,0,0)},()=>curPhim===id&&!ketQua)}catch(e){}}
+async function veBia(id){if(!veDuoc())return;const o=$("#choQuay canvas"),x=o.getContext("2d"),k=ban()+"bia:"+id;if(daVe.has(k)){x.drawImage(daVe.get(k),0,0,o.width,o.height);return}
+ x.fillStyle="#efe3c8";x.fillRect(0,0,o.width,o.height);try{await veCanh(HM.get(id),[canGiua(id)],(i,cv)=>{const b=document.createElement("canvas");b.width=960;b.height=540;b.getContext("2d").drawImage(cv,0,0,960,540);daVe.set(k,b);if(curPhim===id&&k===ban()+"bia:"+id)x.drawImage(b,0,0)},()=>curPhim===id&&!ketQua&&k===ban()+"bia:"+id)}catch(e){}}
 function chieuSan(id){
  const h=HM.get(id),v=$("#phim"),o=$("#choQuay");if(!h)return;curPhim=id;ketQua=null;$("#tranhRa").hidden=true;$("#xem").hidden=true;v.pause();v.removeAttribute("src");v.hidden=true;
  o.hidden=dang||!veDuoc();o.dataset.quay=id;o.querySelector("b").textContent=L(["Quay đoạn này","Film this passage","拍攝此段"]);o.setAttribute("aria-label",L(["Quay đoạn ","Film ","拍攝："])+dt(h.ten));
@@ -275,18 +290,21 @@ const VAIP={vuong_ong:"Cha Kiều, viên ngoại họ Vương",vuong_ba:"Mẹ Ki
 function renderBible(){
  if(!K){$("#chars").innerHTML=choMay();$("#epList").innerHTML="";$("#setNotes").innerHTML="";return}
  $("#chars").innerHTML=Object.keys(DC.TEN).map(id=>{const c=KIEU_THE.find(z=>z.id===id),kh=M.KIEU_TD.khoa[id],doan=J.hoi.filter(h=>h.nv.some(z=>z[0]===id)).length;
-  const khoa=kh?L(kh):c?dt(`Khóa: ${c.vi.toc}. ${c.vi.phuc_trang[c.vi.phuc_trang.length>2?1:0]}.`).replace(/^(Khóa|Locked|鎖定)[:：]\s*/,""):"",mau=kh?kh[3]:c?c.mau.map(m=>m[2]):[];
+  const mt=ban()==="kv"&&K.giapPhuc.MO_TA_MINH[id],khoa=mt?L(mt.slice(1)):kh?L(kh):c?dt(`Khóa: ${c.vi.toc}. ${c.vi.phuc_trang[c.vi.phuc_trang.length>2?1:0]}.`).replace(/^(Khóa|Locked|鎖定)[:：]\s*/,""):"",mau=mt?K.giapPhuc.mauMinh(id):kh?kh[3]:c?c.mau.map(m=>m[2]):[];
   const co=!!M.document.querySelector(`[data-nghe3^="vai:${id}:"]`);
-  return `<div class="card ch"><img data-chan="${id}" src="${daVe.get("chan:"+id)||GOC+"tranh/"+id+".webp"}" alt="${esc(tenNv(id))}" loading="lazy"><div><h4>${esc(tenNv(id))}</h4><div class="r">${esc(dt(c?c.vai:VAIP[id]))} · ${esc(L([`${doan} đoạn`,`${doan} passage${doan===1?"":"s"}`,`${doan} 段`]))}</div><div class="lock"><b>${esc(T("lockL"))}:</b> ${esc(khoa)}</div><div class="mau" aria-hidden="true">${mau.map(m=>`<i style="background:${m}"></i>`).join("")}</div>${co?`<div class="nghes">${VOICES.map(z=>[z[0],L(["Nghe","Listen","聆聽"])+" "+({vi:"VI",zh:"中",en:"EN"})[z[0]]]).filter(z=>M.document.querySelector(`[data-nghe3="vai:${id}:${z[0]}"]`)).map(z=>`<button type="button" class="nghe" data-nghe="vai:${id}:${z[0]}">▸ ${esc(z[1])}</button>`).join("")}</div>`:""}</div></div>`}).join("");
+  return `<div class="card ch"><img data-chan="${id}" src="${daVe.get(ban()+"chan:"+id)||anhNv(id)}" alt="${esc(tenNv(id))}" loading="lazy"><div><h4>${esc(tenNv(id))}</h4><div class="r">${esc(dt(c?c.vai:VAIP[id]))} · ${esc(L([`${doan} đoạn`,`${doan} passage${doan===1?"":"s"}`,`${doan} 段`]))}</div><div class="lock"><b>${esc(T("lockL"))}:</b> ${esc(khoa)}</div><div class="mau" aria-hidden="true">${mau.map(m=>`<i style="background:${m}"></i>`).join("")}</div>${co?`<div class="nghes">${VOICES.map(z=>[z[0],L(["Nghe","Listen","聆聽"])+" "+({vi:"VI",zh:"中",en:"EN"})[z[0]]]).filter(z=>M.document.querySelector(`[data-nghe3="vai:${id}:${z[0]}"]`)).map(z=>`<button type="button" class="nghe" data-nghe="vai:${id}:${z[0]}">▸ ${esc(z[1])}</button>`).join("")}</div>`:""}</div></div>`}).join("");
  $("#epList").innerHTML=Array.from({length:20},(_,i)=>{const H=J.hoi.filter(h=>h.hoi===i+1),c=HM.get(DC.CHINH[i+1]),t=Math.max(...H.map(h=>(nhan(h.id)||[0])[0])),s=t>=16?3:t?2:1;
   return `<div class="ep"><span class="no">${i+1}</span><div><b>${esc(dt(c.ten))}</b><p>${H.map(h=>`<a href="#studio" data-quay="${h.id}">${esc(dt(h.ten))}</a>`).join(" · ")}</p></div><span class="sev s${s}" title="${t?t+"+":esc(L(["Mọi tuổi","All ages","全齡"]))}" aria-label="${s}/3"><i></i><i></i><i></i></span></div>`}).join("");
- $("#setNotes").innerHTML=[...M.document.querySelectorAll("#bb_boid tr")].map(r=>`<li><b>${esc(r.querySelector("th").textContent)}</b>: ${esc(r.querySelector("td").textContent)}</li>`).join("");
+ const G=[...M.document.querySelectorAll("#bb_boid tr")].map(r=>[r.querySelector("th").textContent,r.querySelector("td").textContent]);if(ban()==="kv"){for(const z of KVG)G[z[0]]=[L(z[1]),L(z[2])]}
+ $("#setNotes").innerHTML=[[L(["Tác giả","Author","作者"]),L(TACGIA[ban()])],...G].map(r=>`<li><b>${esc(r[0])}</b>: ${esc(r[1])}</li>`).join("");
  veChan();
 }
+const TACGIA={nd:["Nguyễn Du (1765 tới 1820), viết Truyện Kiều bằng chữ Nôm, dựa trên Kim Vân Kiều truyện của Thanh Tâm Tài Nhân","Nguyễn Du (1765 to 1820). He wrote the poem in Nôm script, retelling Jin Yun Qiao Zhuan by Qingxin Cairen","阮攸（1765 至 1820），據青心才人《金雲翹傳》以喃字寫成長詩"],kv:["Thanh Tâm Tài Nhân 青心才人, tiểu thuyết 20 hồi, thế kỷ 17. Đây là bút danh, tên thật đến nay chưa rõ; có thuyết cho là Từ Vị nhưng chưa có bằng chứng chắc chắn","Qingxin Cairen 青心才人, a novel in 20 chapters, 17th century. This is a pen name and the real author is unknown; some credit Xu Wei, without firm proof","青心才人，二十回章回小說，成書於十七世紀。此為筆名，真實姓名不詳；或謂徐渭所作，尚無確證"]},
+KVG=[[1,["Phục trang","Costume","服飾"],["Trang phục thời Gia Tĩnh nhà Minh, đúng thời trong truyện: đạo bào, áo dài giao lĩnh, phi phong, váy mã diện, mũ sa. Kiểu áo theo hiện vật thời Minh, màu áo từng người do nhóm chọn","Ming dress of the Jiajing reign, the age of the story: daopao robes, crossed collar long jackets, open coats, horse face skirts, gauze caps. Cuts follow surviving Ming garments; colours are our own choice","依故事所處的明代嘉靖年間：道袍、交領長襖、披風、馬面裙、紗巾。形制參考明代傳世服飾，衣色為本組設計"]],[2,["Không được vẽ","Never drawn","禁止出現"],["Đuôi sam và áo nhà Thanh, sườn xám, kimono, hanbok, cổ trang tiên hiệp, dải lụa bay, chữ trong hình","Qing queues and robes, qipao, kimono, hanbok, fantasy costume, flying ribbons, text in the picture","清代髮辮與服飾、旗袍、和服、韓服、仙俠裝、飄帶、畫面文字"]]];
 /* đội vẽ chân dung cả 25 người ngay trên trang, cùng nét với trong phim; vẽ xong người nào thay người đó */
 const NAM=new Set(["tu_hai","thuc_sinh","ma_giam_sinh","so_khanh","kim_trong","vuong_quan","vuong_ong","chung_cong","thuc_ong","quan_phu","khuyen","ung","bac_hanh","ho_ton_hien"]),TYV={thuy_kieu:.325,thuy_van:.318,kim_trong:.305,tu_hai:.272,hoan_thu:.29,tu_ba:.3,ho_ton_hien:.29};let phienChan=0;
 async function veChan(){const con=()=>p===phienChan&&!dang&&location.hash.slice(1)==="bible";if(!veDuoc()||dang||location.hash.slice(1)!=="bible")return;const p=++phienChan,V=K.dien;try{await V.nap()}catch(e){return}
- for(const id of Object.keys(DC.TEN)){if(!con())return;const o=document.querySelector(`#chars [data-chan="${id}"]`),k="chan:"+id;if(!o)continue;if(daVe.has(k)){if(o.src!==daVe.get(k))o.src=daVe.get(k);continue}
+ for(const id of Object.keys(DC.TEN)){if(!con())return;const o=document.querySelector(`#chars [data-chan="${id}"]`),k=ban()+"chan:"+id;if(!o)continue;if(daVe.has(k)){if(o.src!==daVe.get(k))o.src=daVe.get(k);continue}
   const cu=V.SS;try{if(!V.NGUOI[id])V.goiVai(id);const nam=NAM.has(id),w=nam?440:400,h=789,n=K.tungBuoc.tao(id,K.giapPhuc.chon({nen:"doanh_trai_tu_hai"},id)),c=document.createElement("canvas");c.width=w*1.5;c.height=Math.round(h*1.5);const x=c.getContext("2d"),z=(TYV[id]||.31)/n.sT();x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.setTransform(1.5*z,0,0,1.5*z,1.5*((nam?225:215)-n.p.x*z),1.5*(775-n.dat*z));V.SS=1.4;n.daDo=false;n.ve(x);
    const b=await new Promise(r=>c.toBlob(r,"image/webp",.9));if(b){daVe.set(k,URL.createObjectURL(b));const q=document.querySelector(`#chars [data-chan="${id}"]`);if(q)q.src=daVe.get(k)}}catch(e){}finally{V.SS=cu}await nhuong()}}
 addEventListener("hashchange",()=>setTimeout(veChan,60));
@@ -303,9 +321,9 @@ function renderBoard(){
  veBang();
 }
 /* đội vẽ từng khung phân cảnh ngay trên trang, vẽ tới đâu hiện tới đó; đã vẽ thì giữ lại */
-async function veBang(){if(!veDuoc()||dang)return;const id=curDoan,p=++phienVe,con=()=>p===phienVe&&curDoan===id&&location.hash.slice(1)==="storyboard";if(!con())return;const h=HM.get(id),C=DC.bangCanh(DC.banMau(h,"vi")),o=n=>document.querySelector(`#frames [data-khung="${n}"]`),dan=(n,b)=>{const q=o(n);if(q)q.getContext("2d").drawImage(b,0,0,q.width,q.height)},cu=daVe.get("bang:"+id);
+async function veBang(){if(!veDuoc()||dang)return;const id=curDoan,p=++phienVe,con=()=>p===phienVe&&curDoan===id&&location.hash.slice(1)==="storyboard";if(!con())return;const h=HM.get(id),C=DC.bangCanh(DC.banMau(h,"vi")),o=n=>document.querySelector(`#frames [data-khung="${n}"]`),dan=(n,b)=>{const q=o(n);if(q)q.getContext("2d").drawImage(b,0,0,q.width,q.height)},cu=daVe.get(ban()+"bang:"+id);
  if(cu&&cu.length===C.length){cu.forEach((b,i)=>dan(i+1,b));return}const ra=[];for(const z of C){const q=o(z.so);if(q){const x=q.getContext("2d");x.fillStyle="#efe3c8";x.fillRect(0,0,640,360)}}
- try{if(await veCanh(h,C.map(z=>z.t0+(z.t1-z.t0)*.55),(i,cv)=>{const b=document.createElement("canvas");b.width=640;b.height=360;b.getContext("2d").drawImage(cv,0,0,640,360);ra.push(b);dan(i+1,b)},con))daVe.set("bang:"+id,ra)}catch(e){}}
+ try{if(await veCanh(h,C.map(z=>z.t0+(z.t1-z.t0)*.55),(i,cv)=>{const b=document.createElement("canvas");b.width=640;b.height=360;b.getContext("2d").drawImage(cv,0,0,640,360);ra.push(b);dan(i+1,b)},con))daVe.set(ban()+"bang:"+id,ra)}catch(e){}}
 addEventListener("hashchange",()=>setTimeout(veBang,50));
 const nhomHoi=(o,cu)=>{o.innerHTML=Array.from({length:20},(_,i)=>`<optgroup label="${esc(tenHoi(i+1))}">${J.hoi.filter(h=>h.hoi===i+1).map(h=>`<option value="${h.id}">${esc(dt(h.ten))}</option>`).join("")}</optgroup>`).join("");o.value=cu};
 function renderTrans(){
@@ -381,6 +399,7 @@ $("#mcChay").addEventListener("click",async e=>{let a;try{a=JSON.parse($("#mcTha
  try{const j=await goiMcp("tools/call",{name:ten,arguments:a}),ms=Math.round(performance.now()-t),k=j.result&&j.result.structuredContent;$("#mcTt").textContent=ten+" · "+ms+" ms";$("#mcRa").textContent=k?(k.text?k.filename+"\n\n"+k.text:JSON.stringify(k,null,2)):j.error?j.error.message:j.result.content[0].text}catch(x){$("#mcTt").textContent=T("mcLoi")}b.disabled=false});
 function renderAll(){
  if(K&&K.ngu()!==lang)M.KIEU_GIAO_DIEN.doiNgu(lang);
+ datBan();renderBan();
  renderStatic();renderBrief();renderAgents();renderKpis();renderBible();renderBoard();renderTrans();renderComp();renderRights();renderExport();renderBiz();renderTap();
  $("#mayBao").hidden=veDuoc();$("#mayBao").textContent=veDuoc()?"":T(loiMay?"mayLoi":K?"khongGl":"mayMo");
  $("#runBtn").disabled=dang||!veDuoc();$("#runBtn span").textContent=T(dang?"running":daChay?"again":"run");
@@ -411,13 +430,13 @@ function soi(){
 }
 async function quay(cau,{thang=false,dau=[]}={}){
  if(dang)return;if(!await moMay())return toast(T("mayLoi"));if(!veDuoc())return toast(T("khongGl"));
- dang=true;daChay=true;ketQua=null;tt=[];nk=[];soi.dau=dau;dauVet="";cong="";datCong("");renderKpis();lanCuoi={cau,thang,dau};
+ datBan();dang=true;daChay=true;ketQua=null;tt=[];nk=[];soi.dau=dau;renderBan();dauVet="";cong="";datCong("");renderKpis();lanCuoi={cau,thang,dau};
  $("#phim").pause();$("#choQuay").hidden=true;$("#taiPhim").hidden=$("#quayLai").hidden=$("#quayDoan").hidden=true;$("#dung").hidden=false;$("#runBtn").disabled=true;$("#runBtn span").textContent=T("running");renderTap();
  const F=FORMATS[+$("#fmt").value||0];datO("goc_khung",F[1]);datO("goc_dodai",F[2]);datO("goc_ban",$("#giong").value);datO("goc_pd",$("#phude").value);mi("goc_duyet").checked=!!($("#dungDuyet")&&$("#dungDuyet").checked);
  if(matchMedia("(max-width:900px)").matches)$("#manchieu").scrollIntoView({behavior:"smooth",block:"start"});
  const cu=K.phimCuoi;clearInterval(nhip);nhip=setInterval(soi,300);let loi="";
  try{await M.KIEU_CAT.tuQuay(cau,null,thang)}catch(e){loi=String(e.message||e)}
- clearInterval(nhip);soi();dang=false;$("#dung").hidden=true;$("#tien").hidden=true;$("#runBtn").disabled=false;$("#runBtn span").textContent=T("again");
+ clearInterval(nhip);soi();dang=false;renderBan();$("#dung").hidden=true;$("#tien").hidden=true;$("#runBtn").disabled=false;$("#runBtn span").textContent=T("again");
  const p=K.phimCuoi;if(!p||p===cu||!p.canh){cong="";datCong("");$("#phimT").textContent=loi||mi("log").textContent||T("daDung");const loiNhan=$("#phimT").textContent;chieuSan(lanCuoi&&curPhim||"trao_duyen");$("#phimT").textContent=loiNhan;$("#quayLai").hidden=false;return}
  const h=p.canh.hoi,c=p.canh,loai=F2(p),nq=c.nguoi.map(i=>(K.theLoai.nhatQuan(i)||{}).diem).filter(v=>v!=null),n=nhan(h.id);
  ketQua={loai,url:URL.createObjectURL(p.blob),ten:p.ten,bia:loai==="am"?mi("goc_kqv").poster:"",trang:loai==="tranh"?[...mi("goc_tranh").querySelectorAll("img")].map(i=>i.src):[],nhan:mi("goc_kqt").textContent,nq:nq.length?Math.round(nq.reduce((a,b)=>a+b,0)/nq.length):null,cu:DC.bangCanh(c).length,tuoi:n?n[0]:0,tep:HS.banQuyen.length,id:h.id};
@@ -431,7 +450,7 @@ async function quay(cau,{thang=false,dau=[]}={}){
 const F2=p=>/\.zip$|\.png$/i.test(p.ten)?"tranh":/\.(m4a|wav)$/i.test(p.ten)?"am":"phim";
 /* đọc câu lệnh: xin cả loạt tập thì chia truyện, xin một đoạn thì quay đúng đoạn ấy */
 async function nhanLenh(){
- const cau=$("#prompt").value.trim();if(!cau)return $("#prompt").focus();if(!await moMay())return toast(T("mayLoi"));
+ const cau=tenViet($("#prompt").value.trim());if(!cau)return $("#prompt").focus();if(!await moMay())return toast(T("mayLoi"));
  const m=cau.match(/(\d{1,2})\s*[- ]?\s*(tập|tap\b|episodes?|eps?\b|集)/i),q=DC.tim(cau),loat=m||/mini.?series|cả truyện|toàn truyện|whole (story|tale)|season|全劇|全剧|整部/i.test(cau)||q.la&&/kiều|kieu|翹|翘/i.test(cau)&&!/[?？]/.test(cau);
  if(!loat){tapPhim=null;renderTap();return quay(cau)}
  if(m)$("#eps").value=Math.max(1,Math.min(12,+m[1]));
@@ -680,3 +699,5 @@ if(still)frame(0,0);else startPetals();
 {const hg=$(".hanger"),sh=$(".sheet");const setH=()=>hg.style.setProperty("--sh",sh.offsetHeight+"px");setH();addEventListener("resize",setH)}
 renderAll();route(true);
 }
+/* soi kiểu trang bìa: chỉ chạy khi mở trang với ?kieu=cuon */
+if(location.search==="?kieu=cuon"){const r=[];for(const s of document.styleSheets){try{for(const c of s.cssRules)if(/hanger|sheet|\.rod|tassel|#cover|\.paper/.test(c.cssText))r.push(c.cssText)}catch(e){}}const h=document.querySelector(".hanger"),p=document.createElement("pre");p.textContent=r.join("\n")+"\n====\n"+(h?h.outerHTML.slice(0,2500):"");p.style.cssText="position:relative;z-index:99;background:#fff";document.body.innerHTML="";document.body.append(p)}

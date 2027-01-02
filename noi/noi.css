@@ -106,3 +106,13 @@
 .bztong{margin:14px 0 26px}
 .bztong b{font-size:clamp(28px,3.4vw,40px)}
 @media(max-width:700px){#bzCp td:nth-child(2),#bzCp td:nth-child(3){white-space:normal}}
+/* chọn bản truyện */
+.banChon{margin:2px 0 18px}
+.banChon .bh{font-weight:600;font-size:14px;margin-bottom:8px}
+.banChon .bds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px}
+.banChon button{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer;min-width:0}
+.banChon button[aria-pressed=true]{border-color:var(--jade);box-shadow:inset 0 0 0 1px var(--jade)}
+.banChon button:disabled{cursor:default;opacity:.7}
+.banChon img{width:46px;height:84px;object-fit:cover;object-position:50% 12%;border-radius:8px;background:#fff;flex:none}
+.banChon span{min-width:0}.banChon b{display:block;line-height:1.25}.banChon small{display:block;font-size:12.5px;line-height:1.35;color:var(--mute);margin-top:2px}
+.banChon .b1{margin:0;font-size:14px;color:var(--mute)}.banChon .b1 b{display:inline;color:var(--ink,inherit)}
